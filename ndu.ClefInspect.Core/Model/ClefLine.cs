@@ -3,8 +3,6 @@ using System.Text.Encodings.Web;
 using System.Text.Json;
 using System.Text.Json.Nodes;
 using System.Text.Unicode;
-using System.Windows;
-using System.Windows.Media;
 
 namespace ndu.ClefInspect.Model
 {
@@ -131,7 +129,7 @@ namespace ndu.ClefInspect.Model
             return Pin || PinPreset.Any(p => p.Enabled);
         }
         public bool Pin { get; set; } = false;
-        public Brush PinForeground { get; set; } = SystemColors.WindowTextBrush;
+        public ClefColor PinForeground { get; set; } = ClefColor.WindowText;
         public HashSet<PinPreset> PinPreset { get; } = [];
         public bool Ignore { get; set; } = false;
         public bool Hide { get; set; } = false;

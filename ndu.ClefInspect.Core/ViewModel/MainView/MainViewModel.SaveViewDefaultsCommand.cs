@@ -1,5 +1,5 @@
-﻿using ndu.ClefInspect.ViewModel.ClefView;
-using System.Windows;
+﻿using ndu.ClefInspect.Services;
+using ndu.ClefInspect.ViewModel.ClefView;
 
 namespace ndu.ClefInspect.ViewModel.MainView
 {
@@ -32,7 +32,7 @@ namespace ndu.ClefInspect.ViewModel.MainView
                 }
                 catch (Exception e)
                 {
-                    MessageBox.Show(e.Message, "Error saving settings", MessageBoxButton.OK, MessageBoxImage.Error);
+                    MessageService.Instance.ShowError(e.Message, "Error saving settings");
                 }
             }
         }

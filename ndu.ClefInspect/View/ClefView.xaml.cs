@@ -123,7 +123,7 @@ namespace ndu.ClefInspect.View
 
         private void ViewModel_PropertyChanged(object? sender, PropertyChangedEventArgs e)
         {
-            if (sender is ClefViewModel viewModel && e.PropertyName == nameof(ClefViewModel.ColWidthDetails))
+            if (sender is ClefViewModel viewModel && e.PropertyName == nameof(ClefViewModel.ColWidthDetailsStar))
             {
                 Layout(viewModel);
             }
@@ -131,8 +131,10 @@ namespace ndu.ClefInspect.View
 
         private void Layout(ClefViewModel viewModel)
         {
-            ColDetails.Width = viewModel.ColWidthDetails;
-            ColEvtList.Width = viewModel.ColWidthEvtList;
+            // The view-model now exposes star weights as plain doubles (WPF-free Core); rebuild the
+            // GridLengths here.
+            ColDetails.Width = new GridLength(viewModel.ColWidthDetailsStar, GridUnitType.Star);
+            ColEvtList.Width = new GridLength(viewModel.ColWidthEvtListStar, GridUnitType.Star);
         }
 
         private void GridSplitter_DragCompleted(object sender, System.Windows.Controls.Primitives.DragCompletedEventArgs e)
@@ -308,7 +310,7 @@ namespace ndu.ClefInspect.View
                     line.Pin = true;
                     if (fg != null)
                     {
-                        line.PinForeground = fg;
+                        line.PinForeground = ClefColorBrush.ToClefColor(fg);
                     }
                 }
             }

@@ -5,8 +5,6 @@ using System.Text.Encodings.Web;
 using System.Text.Json;
 using System.Text.Json.Nodes;
 using System.Text.Unicode;
-using System.Windows;
-using System.Windows.Media;
 
 namespace ndu.ClefInspect.ViewModel.ClefView
 {
@@ -81,7 +79,7 @@ namespace ndu.ClefInspect.ViewModel.ClefView
         public string? Level => ClefLine.Level;
 
 
-        public Brush LevelBackground
+        public ClefColor LevelBackground
         {
             get
             {
@@ -89,13 +87,13 @@ namespace ndu.ClefInspect.ViewModel.ClefView
                 if (l != null)
                 {
                     if (l.StartsWith('e') || l.StartsWith('E') || l.StartsWith('f') || l.StartsWith('F'))
-                        return Brushes.Red;
+                        return ClefColor.Red;
                     if (l.StartsWith('w') || l.StartsWith('W'))
-                        return Brushes.Yellow;
+                        return ClefColor.Yellow;
                     if (l.StartsWith('i') || l.StartsWith('I') || l.Length == 0)
-                        return Brushes.LightSkyBlue;
+                        return ClefColor.LightSkyBlue;
                 }
-                return SystemColors.WindowBrush;
+                return ClefColor.Window;
             }
         }
         public string? Message => _settings.OneLineOnly ? _messageOneLine : ClefLine.Message;
@@ -167,7 +165,7 @@ namespace ndu.ClefInspect.ViewModel.ClefView
             }
         }
 
-        public Brush PinForeground
+        public ClefColor PinForeground
         {
             get => ClefLine.PinForeground;
             set
@@ -183,9 +181,9 @@ namespace ndu.ClefInspect.ViewModel.ClefView
         {
             get => ClefLine.PinPreset.Any(p => p.Enabled);
         }
-        public Brush PinPresetForeground
+        public ClefColor PinPresetForeground
         {
-            get => ClefLine.PinPreset.FirstOrDefault(p => p.Enabled)?.Color ?? SystemColors.GrayTextBrush;
+            get => ClefLine.PinPreset.FirstOrDefault(p => p.Enabled)?.Color ?? ClefColor.GrayText;
         }
 
         public string? this[string key]

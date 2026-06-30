@@ -1,4 +1,5 @@
-﻿using System.IO;
+﻿using ndu.ClefInspect.Services;
+using System.IO;
 
 namespace ndu.ClefInspect.ViewModel.MainView
 {
@@ -8,7 +9,7 @@ namespace ndu.ClefInspect.ViewModel.MainView
         {
             private readonly MainViewModel mainViewModel = mainViewModel;
 
-            public override void Execute(object? parameter)
+            public override async void Execute(object? parameter)
             {
                 if (parameter is string file)
                 {
@@ -17,22 +18,17 @@ namespace ndu.ClefInspect.ViewModel.MainView
                 }
                 else
                 {
-                    var dialog = new Microsoft.Win32.OpenFileDialog
+                    IReadOnlyList<string>? fileNames = await FileDialogService.Instance.PickFilesToOpenAsync();
+                    if (fileNames != null && fileNames.Count > 0)
                     {
-                        Filter = @"all supported logs|*.json;*.clef|Json only (.json)|*.json|Clef only (.clef)|*.clef|All|*.*",
-                        Multiselect = true
-                    };
-                    bool? result = dialog.ShowDialog();
-                    // Process open file dialog box results
-                    if (result == true)
-                    {
-                        if (dialog.FileNames.Length == 1)
+                        string[] files = [.. fileNames];
+                        if (files.Length == 1)
                         {
-                            this.mainViewModel.OpenFiles(dialog.FileNames);
+                            this.mainViewModel.OpenFiles(files);
                         }
                         else
                         {
-                            this.mainViewModel.SetSelectedFilesSorted(dialog.FileNames);
+                            this.mainViewModel.SetSelectedFilesSorted(files);
                         }
                     }
                 }

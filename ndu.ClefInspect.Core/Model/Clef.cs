@@ -4,7 +4,7 @@ using System.ComponentModel;
 using System.IO;
 using System.Text;
 using System.Text.Json.Nodes;
-using System.Windows;
+using ndu.ClefInspect.Services;
 using static ndu.ClefInspect.Model.LinesChangedEventArgs;
 
 namespace ndu.ClefInspect.Model
@@ -154,11 +154,11 @@ namespace ndu.ClefInspect.Model
 
             if (!tracking)
             {
-                Application.Current?.Dispatcher?.Invoke(() => { AutoUpdate = false; });
+                UiDispatcher.Instance.Invoke(() => { AutoUpdate = false; });
             }
             if (fileok != FileOk)
             {
-                Application.Current?.Dispatcher?.Invoke(() => { FileOk = fileok; });
+                UiDispatcher.Instance.Invoke(() => { FileOk = fileok; });
             }
             try
             {
@@ -181,7 +181,7 @@ namespace ndu.ClefInspect.Model
             public void ForceUpdate(Action preAction)
             {
                 preAction();
-                Application.Current?.Dispatcher?.Invoke(() => { _uiUpdate(new LinesChangedEventArgs(_uiUpdateAction)); });
+                UiDispatcher.Instance.Invoke(() => { _uiUpdate(new LinesChangedEventArgs(_uiUpdateAction)); });
                 _uiUpdateAction = LinesChangedEventArgsAction.None;
             }
             public void CheckAndUpdate(Action preAction)
@@ -193,7 +193,7 @@ namespace ndu.ClefInspect.Model
                     preAction();
                     _updateRunning = true;
                     LinesChangedEventArgsAction uiUpdateAction = _uiUpdateAction;
-                    Application.Current?.Dispatcher?.BeginInvoke(() =>
+                    UiDispatcher.Instance.BeginInvoke(() =>
                     {
                         _uiUpdate(new LinesChangedEventArgs(uiUpdateAction));
                         _updateRunning = false;

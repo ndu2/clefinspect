@@ -1,4 +1,6 @@
-﻿namespace ndu.ClefInspect.ViewModel.MainView
+﻿using ndu.ClefInspect.Services;
+
+namespace ndu.ClefInspect.ViewModel.MainView
 {
     public partial class MainViewModel
     {
@@ -7,7 +9,7 @@
 
             public override void Execute(object? parameter)
             {
-                System.Windows.Application.Current.Shutdown();
+                ApplicationHost.Instance.Shutdown();
             }
         }
 

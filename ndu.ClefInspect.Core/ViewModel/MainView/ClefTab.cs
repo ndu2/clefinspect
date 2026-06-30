@@ -2,7 +2,6 @@
 using ndu.ClefInspect.ViewModel.ClefView;
 using System.ComponentModel;
 using System.IO;
-using System.Windows;
 using System.Windows.Input;
 
 namespace ndu.ClefInspect.ViewModel.MainView
@@ -71,13 +70,13 @@ namespace ndu.ClefInspect.ViewModel.MainView
             get => ClefViewModel.Clef.AutoUpdate;
             set => ClefViewModel.Clef.AutoUpdate = value;
         }
-        public Visibility FileError
+        public bool FileError
         {
-            get => ClefViewModel.Clef.FileOk ? Visibility.Hidden : Visibility.Visible;
+            get => !ClefViewModel.Clef.FileOk;
         }
-        public Visibility CalculationRunning
+        public bool CalculationRunning
         {
-            get => ClefViewModel.CalculationRunning ? Visibility.Visible : Visibility.Hidden;
+            get => ClefViewModel.CalculationRunning;
         }
 
     }
