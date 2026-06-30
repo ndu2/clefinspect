@@ -5,7 +5,7 @@
         xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
         xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
         xmlns:local="clr-namespace:ndu.ClefInspect.View"
-        xmlns:viewmodel="clr-namespace:ndu.ClefInspect.ViewModel.MainView"
+        xmlns:viewmodel="clr-namespace:ndu.ClefInspect.ViewModel.MainView;assembly=ndu.ClefInspect.Core"
         mc:Ignorable="d"
         x:Name="mainView"
         Title="CLEF Inspect" Height="800" Width="1200"
@@ -31,11 +31,13 @@
         <KeyBinding Command="{Binding FocusSearch}" Gesture="CTRL+S" />
     </Window.InputBindings>
     <Window.Resources>
+        <local:ClefColorToBrushConverter x:Key="ClefColorToBrushConverter" />
+        <local:BooleanVisibilityHiddenConverter x:Key="BooleanVisibilityHiddenConverter" />
         <DataTemplate x:Key="tabControlHeaderTemplate" DataType="{x:Type viewmodel:ClefTab}">
             <StackPanel Orientation="Horizontal">
                 <TextBlock Text="{Binding Name}" />
-                <ContentControl Content="{StaticResource icon_error}" Visibility="{Binding FileError}" Margin="5,0,2,0" />
-                <ContentControl Content="{StaticResource icon_quickRefresh}" Visibility="{Binding CalculationRunning}" Margin="2,0,2,0" />
+                <ContentControl Content="{StaticResource icon_error}" Visibility="{Binding FileError, Converter={StaticResource BooleanVisibilityHiddenConverter}}" Margin="5,0,2,0" />
+                <ContentControl Content="{StaticResource icon_quickRefresh}" Visibility="{Binding CalculationRunning, Converter={StaticResource BooleanVisibilityHiddenConverter}}" Margin="2,0,2,0" />
                 <ToggleButton IsChecked="{Binding AutoUpdate, Mode=TwoWay}" Margin="2,0,2,0" Style="{StaticResource TailToggleButton}" />
                 <Button Content="{StaticResource icon_close}" Command="{Binding Close}" />
             </StackPanel>
@@ -113,7 +115,7 @@
                     <MenuItem.ItemContainerStyle>
                         <Style>
                             <Setter Property="MenuItem.IsCheckable" Value="True" />
-                            <Setter Property="MenuItem.Foreground" Value="{Binding Color}" />
+                            <Setter Property="MenuItem.Foreground" Value="{Binding Color, Converter={StaticResource ClefColorToBrushConverter}}" />
                             <Setter Property="MenuItem.Header" Value="{Binding Name}" />
                             <Setter Property="MenuItem.IsChecked" Value="{Binding Enabled}" />
                         </Style>
@@ -169,8 +171,8 @@
         </Menu>
 
         <Popup DockPanel.Dock="Bottom" IsOpen="{Binding ShowOpenFileOptions, Mode=OneWay}" Placement="Center" >
-            <Border BorderThickness="1" BorderBrush="{Binding ShowOpenFileForeground}"
-                    Background="{Binding ShowOpenFileBackground}">
+            <Border BorderThickness="1" BorderBrush="{Binding ShowOpenFileForeground, Converter={StaticResource ClefColorToBrushConverter}}"
+                    Background="{Binding ShowOpenFileBackground, Converter={StaticResource ClefColorToBrushConverter}}">
                 <Grid Margin="10">
                     <Grid.ColumnDefinitions>
                         <ColumnDefinition Width="*" />

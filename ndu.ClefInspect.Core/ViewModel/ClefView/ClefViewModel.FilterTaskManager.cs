@@ -1,6 +1,6 @@
 ﻿using ndu.ClefInspect.Model;
+using ndu.ClefInspect.Services;
 using System.Collections.Specialized;
-using System.Windows;
 using static ndu.ClefInspect.Model.LinesChangedEventArgs;
 
 namespace ndu.ClefInspect.ViewModel.ClefView
@@ -172,7 +172,7 @@ namespace ndu.ClefInspect.ViewModel.ClefView
                         forceIdxChange = selectedIndexBefore != selectedIndex;
                     }
 
-                    Application.Current?.Dispatcher?.Invoke(() =>
+                    UiDispatcher.Instance.Invoke(() =>
                     {
                         foreach (int idx in notifyHiddenChangedOn)
                         {
@@ -253,7 +253,7 @@ namespace ndu.ClefInspect.ViewModel.ClefView
                             break;
                         }
                     }
-                    Application.Current?.Dispatcher?.Invoke(() =>
+                    UiDispatcher.Instance.Invoke(() =>
                     {
                         onChanged(newIndex);
                     });

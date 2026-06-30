@@ -1,6 +1,6 @@
 ﻿<Project Sdk="Microsoft.NET.Sdk">
   <PropertyGroup>
-    <TargetFramework>net10.0-windows7.0</TargetFramework>
+    <TargetFramework>net10.0</TargetFramework>
     <ImplicitUsings>enable</ImplicitUsings>
     <Nullable>enable</Nullable>
     <IsPackable>false</IsPackable>
@@ -22,7 +22,7 @@
     </PackageReference>
   </ItemGroup>
   <ItemGroup>
-    <ProjectReference Include="..\ndu.ClefInspect\ndu.ClefInspect.csproj" />
+    <ProjectReference Include="..\ndu.ClefInspect.Core\ndu.ClefInspect.Core.csproj" />
   </ItemGroup>
 </Project>
 <!-- https://learn.microsoft.com/en-us/dotnet/standard/design-guidelines/names-of-namespaces

@@ -3,7 +3,7 @@ using System.Collections.ObjectModel;
 using System.ComponentModel;
 using System.IO;
 using System.Text.Json.Nodes;
-using System.Windows;
+using ndu.ClefInspect.Services;
 using static ndu.ClefInspect.Model.LinesChangedEventArgs;
 
 namespace ndu.ClefInspect.Model
@@ -44,7 +44,7 @@ namespace ndu.ClefInspect.Model
                         _lines.Add(CreateClefLine(n++, Scan(line)));
                 }
 
-                Application.Current?.Dispatcher?.Invoke(() => { LinesChanged?.Invoke(this, new LinesChangedEventArgs(LinesChangedEventArgsAction.Reset)); });
+                UiDispatcher.Instance.Invoke(() => { LinesChanged?.Invoke(this, new LinesChangedEventArgs(LinesChangedEventArgsAction.Reset)); });
 
             }
             SeekPos = _clefFromString?.Length ?? 0;

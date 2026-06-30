@@ -1,9 +1,8 @@
-﻿using System.Collections.ObjectModel;
+﻿using ndu.ClefInspect.Model;
+using System.Collections.ObjectModel;
 using System.ComponentModel;
 using System.IO;
-using System.Windows;
 using System.Windows.Input;
-using System.Windows.Media;
 
 namespace ndu.ClefInspect.ViewModel.MainView
 {
@@ -227,7 +226,7 @@ namespace ndu.ClefInspect.ViewModel.MainView
             }
         }
         public bool ShowOpenFileOptions => _selectedFiles != null && _selectedFiles.Length > 0;
-        public static Brush ShowOpenFileForeground => SystemColors.WindowTextBrush;
-        public static Brush ShowOpenFileBackground => SystemColors.WindowBrush;
+        public static ClefColor ShowOpenFileForeground => ClefColor.WindowText;
+        public static ClefColor ShowOpenFileBackground => ClefColor.Window;
     }
 }

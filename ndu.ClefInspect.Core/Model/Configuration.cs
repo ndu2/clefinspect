@@ -3,8 +3,7 @@ using System.Collections.ObjectModel;
 using System.IO;
 using System.Text.Json;
 using System.Text.Json.Serialization;
-using System.Windows;
-using System.Windows.Media;
+using ndu.ClefInspect.Services;
 namespace ndu.ClefInspect.Model
 {
     public class Configuration
@@ -36,21 +35,14 @@ namespace ndu.ClefInspect.Model
             public ObservableCollection<string> Files { get; set; } = [];
         }
 
-        public class BrushColorJsonConverter : JsonConverter<Brush>
+        public class ClefColorJsonConverter : JsonConverter<ClefColor>
         {
-            public override Brush? Read(ref Utf8JsonReader reader, Type typeToConvert, JsonSerializerOptions options)
+            public override ClefColor Read(ref Utf8JsonReader reader, Type typeToConvert, JsonSerializerOptions options)
             {
                 string? dat = reader.GetString();
-                if (dat != null)
-                {
-                    return new SolidColorBrush((Color)ColorConverter.ConvertFromString(dat));
-                }
-                else
-                {
-                    return SystemColors.GrayTextBrush;
-                }
+                return dat != null ? ClefColor.Parse(dat) : ClefColor.GrayText;
             }
-            public override void Write(Utf8JsonWriter writer, Brush value, JsonSerializerOptions options)
+            public override void Write(Utf8JsonWriter writer, ClefColor value, JsonSerializerOptions options)
             {
                 writer.WriteStringValue(value.ToString());
             }
@@ -60,7 +52,7 @@ namespace ndu.ClefInspect.Model
         {
             public const string PinPresets = "pinPresets";
             public string Name { get; set; } = string.Empty;
-            public Brush Color { get; set; } = SystemColors.GrayTextBrush;
+            public ClefColor Color { get; set; } = ClefColor.GrayText;
             public bool Enabled { get; set; } = false;
             public List<string> SearchText { get; set; } = [];
         }
@@ -102,7 +94,7 @@ namespace ndu.ClefInspect.Model
                     err += "\n\n";
                     err += e.InnerException.InnerException.Message;
                 }
-                MessageBox.Show(err, "Invalid ClefInspect.defaults.json", MessageBoxButton.OK);
+                MessageService.Instance.ShowError(err, "Invalid ClefInspect.defaults.json");
                 ClefFeatures.WriteableConfig = false;
             }
 
@@ -134,7 +126,7 @@ namespace ndu.ClefInspect.Model
             var serializeOptions = new JsonSerializerOptions
             {
             };
-            serializeOptions.Converters.Add(new BrushColorJsonConverter());
+            serializeOptions.Converters.Add(new ClefColorJsonConverter());
             writer.WritePropertyName(PinPresetOptions.PinPresets);
             JsonSerializer.Serialize(writer, PinPresets, serializeOptions);
             writer.WriteEndObject();

@@ -10,14 +10,12 @@
     <FileVersion>1.4.0.4</FileVersion>
     <RootNamespace>$(MSBuildProjectName.Replace(" ", "_"))</RootNamespace>
     <AssemblyName>ClefInspect</AssemblyName>
-    <InterceptorsPreviewNamespaces>$(InterceptorsPreviewNamespaces);Microsoft.Extensions.Configuration.Binder.SourceGeneration</InterceptorsPreviewNamespaces>
   </PropertyGroup>
   <ItemGroup>
     <Content Include="ndu.ClefInspect.ico" />
   </ItemGroup>
   <ItemGroup>
-    <PackageReference Include="Microsoft.Extensions.Configuration.Binder" />
-    <PackageReference Include="Microsoft.Extensions.Configuration.Json" />
+    <ProjectReference Include="..\ndu.ClefInspect.Core\ndu.ClefInspect.Core.csproj" />
   </ItemGroup>
   <ItemGroup>
     <None Update="LICENSE">

@@ -1,5 +1,4 @@
 ﻿using System.ComponentModel;
-using System.Windows.Media;
 using static ndu.ClefInspect.Model.Configuration;
 
 namespace ndu.ClefInspect.Model
@@ -17,7 +16,7 @@ namespace ndu.ClefInspect.Model
         }
         public string Name => PinPresetOptions.Name;
         public List<string> SearchText => PinPresetOptions.SearchText;
-        public Brush Color => PinPresetOptions.Color;
+        public ClefColor Color => PinPresetOptions.Color;
 
         public bool Enabled
         {

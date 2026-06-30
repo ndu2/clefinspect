@@ -1,4 +1,6 @@
-﻿using ndu.ClefInspect.View;
+﻿using ndu.ClefInspect.Services;
+using ndu.ClefInspect.View;
+using ndu.ClefInspect.WpfServices;
 using System.Windows;
 
 namespace ndu.ClefInspect
@@ -11,6 +13,13 @@ namespace ndu.ClefInspect
         private SingleInstanceManager? _instanceManager;
         private void Clef_Startup(object sender, StartupEventArgs e)
         {
+            // Install the WPF adapters for the Core services
+            UiDispatcher.Instance = new WpfUiDispatcher();
+            MessageService.Instance = new WpfMessageService();
+            ClipboardService.Instance = new WpfClipboardService();
+            FileDialogService.Instance = new WpfFileDialogService();
+            ApplicationHost.Instance = new WpfApplicationHost();
+
             _instanceManager = new SingleInstanceManager(this, e, () => { return new MainView(); });
         }
 

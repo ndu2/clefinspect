@@ -4,7 +4,6 @@ using System.Collections.Specialized;
 using System.ComponentModel;
 using System.IO;
 using System.Text;
-using System.Windows;
 using System.Windows.Input;
 
 namespace ndu.ClefInspect.ViewModel.ClefView
@@ -21,8 +20,8 @@ namespace ndu.ClefInspect.ViewModel.ClefView
         private TextFilter? _textFilter;
         private int _selectedIndex;
         private bool _calculationRunning;
-        private GridLength _colWidthEvtList;
-        private GridLength _colWidthDetails;
+        private double _colWidthEvtListStar;
+        private double _colWidthDetailsStar;
 
         public ClefViewModel(List<FileInfo> fileInfos, MainViewSettings settings)
             : this((pinPresets) => new Clef(fileInfos, pinPresets), settings)
@@ -119,16 +118,16 @@ namespace ndu.ClefInspect.ViewModel.ClefView
         private void OnSessionSettingsDetailViewChanged()
         {
             DetailViewInit();
-            PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(DetailsVisibility)));
-            PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(ColWidthEvtList)));
-            PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(ColWidthDetails)));
+            PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(DetailsVisible)));
+            PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(ColWidthEvtListStar)));
+            PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(ColWidthDetailsStar)));
         }
 
         private void DetailViewInit()
         {
             double eventSize = _settings.DetailView ? (1.0 - _settings.DetailViewFraction) : 1.0;
-            _colWidthEvtList = new GridLength(eventSize, GridUnitType.Star);
-            _colWidthDetails = new GridLength(1.0 - eventSize, GridUnitType.Star);
+            _colWidthEvtListStar = eventSize;
+            _colWidthDetailsStar = 1.0 - eventSize;
         }
         public void DetailViewUpdate(double value)
         {
@@ -371,9 +370,9 @@ namespace ndu.ClefInspect.ViewModel.ClefView
                 }
             }
         }
-        public GridLength ColWidthEvtList => _colWidthEvtList;
-        public GridLength ColWidthDetails => _colWidthDetails;
-        public Visibility DetailsVisibility => _settings.DetailView ? Visibility.Visible : Visibility.Collapsed;
+        public double ColWidthEvtListStar => _colWidthEvtListStar;
+        public double ColWidthDetailsStar => _colWidthDetailsStar;
+        public bool DetailsVisible => _settings.DetailView;
 
         public ICommand ClearTextFilter { get; }
 

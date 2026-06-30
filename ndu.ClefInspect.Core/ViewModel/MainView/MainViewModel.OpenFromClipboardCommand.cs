@@ -1,4 +1,4 @@
-﻿using System.Windows;
+﻿using ndu.ClefInspect.Services;
 
 namespace ndu.ClefInspect.ViewModel.MainView
 {
@@ -6,11 +6,11 @@ namespace ndu.ClefInspect.ViewModel.MainView
     {
         private class OpenFromClipboardCommand(MainViewModel mainViewModel) : AbstractCanAlwaysExecuteCommand
         {
-            public override void Execute(object? parameter)
+            public override async void Execute(object? parameter)
             {
-                if (Clipboard.ContainsText(TextDataFormat.Text))
+                string? clipboardText = await ClipboardService.Instance.GetTextAsync();
+                if (!string.IsNullOrEmpty(clipboardText))
                 {
-                    string clipboardText = Clipboard.GetText(TextDataFormat.Text);
                     mainViewModel.OpenText(clipboardText);
                 }
             }
