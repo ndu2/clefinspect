@@ -1,0 +1,46 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:sys="using:System"
+             x:Class="ndu.ClefInspect.Avalonia.Views.ClefFilterView">
+  <UserControl.Resources>
+    <sys:Boolean x:Key="FalseValue">False</sys:Boolean>
+  </UserControl.Resources>
+  <Grid ColumnDefinitions="*,*,20,20" RowDefinitions="Auto,*">
+    <TextBlock Grid.Row="0" Grid.Column="0" FontWeight="Bold" Text="{Binding Name}" VerticalAlignment="Center" />
+    <TextBox Grid.Row="0" Grid.Column="1" Name="SearchBox" Watermark="Search"
+             Text="{Binding SearchFilter, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+             TextChanged="OnSearchTextChanged" />
+    <Button Grid.Row="0" Grid.Column="2" Content="⌫" Padding="0" Command="{Binding ClearSearchFilter}" />
+    <Button Grid.Row="0" Grid.Column="3" Content="✕" Padding="0"
+            Command="{Binding ChangeVisibility}" CommandParameter="{StaticResource FalseValue}" />
+    <ListBox Grid.Row="1" Grid.Column="0" Grid.ColumnSpan="4" Name="FilterValuesList"
+             ItemsSource="{Binding FilterValues}">
+      <ListBox.ContextMenu>
+        <ContextMenu>
+          <MenuItem Header="Check all filters" Command="{Binding CheckAll}" />
+          <MenuItem Header="Check visible filters only" Command="{Binding CheckVisible}" />
+          <MenuItem Header="Check visible filters" Command="{Binding CheckAddVisible}" />
+          <MenuItem Header="Uncheck all filters" Command="{Binding CheckNone}" />
+          <MenuItem Header="Uncheck visible filters" Command="{Binding CheckRemoveVisible}" />
+        </ContextMenu>
+      </ListBox.ContextMenu>
+      <ListBox.Styles>
+        <Style Selector="ListBoxItem">
+          <Setter Property="Padding" Value="0" />
+          <Setter Property="Margin" Value="0" />
+          <Setter Property="MinHeight" Value="0" />
+        </Style>
+      </ListBox.Styles>
+      <ListBox.ItemTemplate>
+        <DataTemplate>
+          <Grid ColumnDefinitions="Auto,Auto,*">
+            <CheckBox Grid.Column="0" IsChecked="{Binding FilterValue.Enabled, Mode=TwoWay}" />
+            <TextBlock Grid.Column="1" Text="{Binding FilterValue.Value}" VerticalAlignment="Center" />
+            <TextBlock Grid.Column="2" Margin="6,0,0,0" Text="{Binding FilterValue.Amount}"
+                       HorizontalAlignment="Right" VerticalAlignment="Center" />
+          </Grid>
+        </DataTemplate>
+      </ListBox.ItemTemplate>
+    </ListBox>
+  </Grid>
+</UserControl>

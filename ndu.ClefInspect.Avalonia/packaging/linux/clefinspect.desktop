@@ -1,0 +1,14 @@
+[Desktop Entry]
+Type=Application
+Version=1.0
+Name=ClefInspect
+GenericName=Log Viewer
+Comment=View CLEF (compact log event format) logfiles
+Exec=ClefInspect %F
+Icon=clefinspect
+Terminal=false
+Categories=Development;
+MimeType=application/x-clef;application/json;
+StartupNotify=true
+StartupWMClass=ClefInspect
+Keywords=clef;log;serilog;json;logging;
