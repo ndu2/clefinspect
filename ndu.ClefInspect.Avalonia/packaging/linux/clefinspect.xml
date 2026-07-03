@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- shared-mime-info definition for CLEF logfiles. Install into a MIME packages directory
+     (e.g. ~/.local/share/mime/packages/) and run update-mime-database on its parent. -->
+<mime-info xmlns="http://www.freedesktop.org/standards/shared-mime-info">
+  <mime-type type="application/x-clef">
+    <comment>CLEF log file</comment>
+    <comment xml:lang="de">CLEF-Protokolldatei</comment>
+    <glob pattern="*.clef"/>
+    <generic-icon name="text-x-generic"/>
+  </mime-type>
+</mime-info>

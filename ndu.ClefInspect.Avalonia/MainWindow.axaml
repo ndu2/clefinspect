@@ -1,0 +1,114 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:views="using:ndu.ClefInspect.Avalonia.Views"
+        x:Class="ndu.ClefInspect.Avalonia.MainWindow"
+        Title="CLEF Inspect" Width="1200" Height="800">
+  <Window.KeyBindings>
+    <KeyBinding Gesture="Ctrl+O" Command="{Binding Open}" />
+    <KeyBinding Gesture="Ctrl+V" Command="{Binding OpenFromClipboard}" />
+    <KeyBinding Gesture="Ctrl+W" Command="{Binding CloseTab}" />
+    <KeyBinding Gesture="Ctrl+C" Command="{Binding CopySelected}" />
+    <KeyBinding Gesture="Ctrl+Shift+C" Command="{Binding CopyClefSelected}" />
+    <KeyBinding Gesture="Ctrl+P" Command="{Binding PinSelected}" />
+    <KeyBinding Gesture="Ctrl+U" Command="{Binding UnpinSelected}" />
+    <KeyBinding Gesture="Delete" Command="{Binding HideSelected}" />
+    <KeyBinding Gesture="F5" Command="{Binding ToggleIgnoreFilter}" />
+    <KeyBinding Gesture="F6" Command="{Binding ToggleIgnorePinned}" />
+    <KeyBinding Gesture="F7" Command="{Binding ToggleShowHiddenEvents}" />
+    <KeyBinding Gesture="F8" Command="{Binding ToggleFilterAll}" />
+    <KeyBinding Gesture="F9" Command="{Binding ResetView}" />
+    <KeyBinding Gesture="Ctrl+F" Command="{Binding FocusFilter}" />
+    <KeyBinding Gesture="Ctrl+S" Command="{Binding FocusSearch}" />
+  </Window.KeyBindings>
+
+  <DockPanel>
+    <Menu DockPanel.Dock="Top">
+      <MenuItem Header="_File">
+        <MenuItem Header="_Open…" Command="{Binding Open}" InputGesture="Ctrl+O" />
+        <MenuItem Header="Open from _Clipboard" Command="{Binding OpenFromClipboard}" InputGesture="Ctrl+V" />
+        <MenuItem Header="Open all recent Files" Command="{Binding LoadRecentFiles}" />
+        <MenuItem Header="Clear recent Files" Command="{Binding ClearRecentFiles}" />
+        <Separator />
+        <MenuItem Header="_Close Tab" Command="{Binding CloseTab}" InputGesture="Ctrl+W" />
+        <MenuItem Header="E_xit" Command="{Binding Exit}" />
+      </MenuItem>
+      <MenuItem Header="_Tools">
+        <MenuItem Header="_Copy Selected Entries" Command="{Binding CopySelected}" InputGesture="Ctrl+C" />
+        <MenuItem Header="Copy Selected Entries (clef format)" Command="{Binding CopyClefSelected}" InputGesture="Ctrl+Shift+C" />
+        <MenuItem Header="_Pin Selected Entries" Command="{Binding PinSelected}" InputGesture="Ctrl+P" />
+        <MenuItem Header="_Unpin Selected Entries" Command="{Binding UnpinSelected}" InputGesture="Ctrl+U" />
+        <MenuItem Header="_Hide Selected Entries" Command="{Binding HideSelected}" InputGesture="Delete" />
+        <MenuItem Header="Show Selected Entries" Command="{Binding ShowSelected}" />
+      </MenuItem>
+      <MenuItem Header="_View">
+        <MenuItem Header="Show Filtered" ToggleType="CheckBox" InputGesture="F5"
+                  IsChecked="{Binding ActiveTab.ClefViewModel.Settings.ShowFiltered, Mode=TwoWay}" />
+        <MenuItem Header="Show Pinned Entries" ToggleType="CheckBox" InputGesture="F6"
+                  IsChecked="{Binding ActiveTab.ClefViewModel.Settings.ShowPinned, Mode=TwoWay}" />
+        <MenuItem Header="Show Hidden Entries" ToggleType="CheckBox" InputGesture="F7"
+                  IsChecked="{Binding ActiveTab.ClefViewModel.Settings.ShowHiddenEvents, Mode=TwoWay}" />
+        <MenuItem Header="Hide All Entries" ToggleType="CheckBox" InputGesture="F8"
+                  IsChecked="{Binding ActiveTab.ClefViewModel.Settings.FilterAll, Mode=TwoWay}" />
+        <Separator />
+        <MenuItem Header="Reset View" Command="{Binding ResetView}" InputGesture="F9" />
+      </MenuItem>
+      <MenuItem Header="_Settings">
+        <MenuItem Header="_One Line Only" ToggleType="CheckBox"
+                  IsChecked="{Binding ActiveTab.ClefViewModel.Settings.OneLineOnly, Mode=TwoWay}" />
+        <MenuItem Header="_Local Time" ToggleType="CheckBox"
+                  IsChecked="{Binding ActiveTab.ClefViewModel.Settings.LocalTime, Mode=TwoWay}" />
+        <MenuItem Header="_Details" ToggleType="CheckBox"
+                  IsChecked="{Binding ActiveTab.ClefViewModel.Settings.DetailView, Mode=TwoWay}" />
+        <MenuItem Header="Search in Log Message only" ToggleType="CheckBox"
+                  IsChecked="{Binding ActiveTab.ClefViewModel.Settings.TextSearchMsgOnly, Mode=TwoWay}" />
+        <MenuItem Header="_Columns" Name="ColumnsMenu" />
+        <Separator />
+        <MenuItem Header="Save Settings as Default" Command="{Binding SaveViewDefaults}" />
+        <MenuItem Header="Reset Settings to Default" Command="{Binding ApplyViewDefaults}" />
+      </MenuItem>
+    </Menu>
+
+    <Grid>
+      <TabControl ItemsSource="{Binding ClefTabs}" SelectedItem="{Binding ActiveTab, Mode=TwoWay}">
+        <TabControl.ItemTemplate>
+          <DataTemplate>
+            <StackPanel Orientation="Horizontal" Spacing="4">
+              <TextBlock Text="{Binding Name}" VerticalAlignment="Center" />
+              <TextBlock Text="⚠" Foreground="Red" VerticalAlignment="Center" IsVisible="{Binding FileError}" />
+              <TextBlock Text="⟳" VerticalAlignment="Center" IsVisible="{Binding CalculationRunning}" />
+              <ToggleButton Content="⏬" Padding="3,0" IsChecked="{Binding AutoUpdate, Mode=TwoWay}" ToolTip.Tip="Follow (tail)" />
+              <Button Content="✕" Padding="3,0" Command="{Binding Close}" />
+            </StackPanel>
+          </DataTemplate>
+        </TabControl.ItemTemplate>
+        <TabControl.ContentTemplate>
+          <DataTemplate>
+            <views:ClefView DataContext="{Binding ClefViewModel}" />
+          </DataTemplate>
+        </TabControl.ContentTemplate>
+      </TabControl>
+
+      <!-- Multiple-file open options overlay -->
+      <Border IsVisible="{Binding ShowOpenFileOptions}" Background="#80000000">
+        <Border Background="{DynamicResource SystemRegionBrush}" BorderBrush="Gray" BorderThickness="1"
+                Padding="16" HorizontalAlignment="Center" VerticalAlignment="Center" MinWidth="360">
+          <StackPanel Spacing="10">
+            <TextBlock Text="Multiple files to open:" FontWeight="Bold" />
+            <ItemsControl ItemsSource="{Binding SelectedFiles}" MaxHeight="240">
+              <ItemsControl.ItemTemplate>
+                <DataTemplate>
+                  <TextBlock Text="{Binding}" Padding="0,2" />
+                </DataTemplate>
+              </ItemsControl.ItemTemplate>
+            </ItemsControl>
+            <StackPanel Orientation="Horizontal" Spacing="8" HorizontalAlignment="Right">
+              <Button Content="Open in individual Tabs" Command="{Binding OpenFilesTabbed}" CommandParameter="Tabbed" />
+              <Button Content="Merge in one Tab" Command="{Binding OpenFilesConcat}" CommandParameter="Concat" />
+              <Button Content="Cancel" Command="{Binding OpenFilesCancel}" CommandParameter="Cancel" />
+            </StackPanel>
+          </StackPanel>
+        </Border>
+      </Border>
+    </Grid>
+  </DockPanel>
+</Window>
