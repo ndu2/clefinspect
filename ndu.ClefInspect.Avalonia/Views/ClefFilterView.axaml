@@ -7,7 +7,7 @@
   </UserControl.Resources>
   <Grid ColumnDefinitions="*,*,20,20" RowDefinitions="Auto,*">
     <TextBlock Grid.Row="0" Grid.Column="0" FontWeight="Bold" Text="{Binding Name}" VerticalAlignment="Center" />
-    <TextBox Grid.Row="0" Grid.Column="1" Name="SearchBox" Watermark="Search"
+    <TextBox Grid.Row="0" Grid.Column="1" Name="SearchBox" PlaceholderText="Search"
              Text="{Binding SearchFilter, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
              TextChanged="OnSearchTextChanged" />
     <Button Grid.Row="0" Grid.Column="2" Content="⌫" Padding="0" Command="{Binding ClearSearchFilter}" />

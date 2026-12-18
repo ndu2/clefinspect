@@ -31,15 +31,15 @@
 
     <!-- Filter / search toolbar -->
     <Grid Grid.Row="3" ColumnDefinitions="*,Auto,Auto,*,Auto,Auto,160" Margin="0,2">
-      <TextBox Grid.Column="0" Name="TextFilter" Watermark="Text Filter" Margin="2,0,1,0"
+      <TextBox Grid.Column="0" Name="TextFilter" PlaceholderText="Text Filter" Margin="2,0,1,0"
                Text="{Binding TextFilter, Mode=TwoWay, UpdateSourceTrigger=Explicit}" KeyDown="TextFilter_KeyDown" />
       <Button Grid.Column="1" Name="ButtonApplyTextFilter" Content="▼" Margin="1,0" Click="ButtonApplyTextFilter_Click" ToolTip.Tip="Apply filter" />
       <Button Grid.Column="2" Content="⌫" Margin="1,0,2,0" Command="{Binding ClearTextFilter}" ToolTip.Tip="Clear filter" />
-      <TextBox Grid.Column="3" Name="TextSearch" Watermark="Text Search" Margin="2,0,1,0"
+      <TextBox Grid.Column="3" Name="TextSearch" PlaceholderText="Text Search" Margin="2,0,1,0"
                Text="{Binding TextSearch, Mode=TwoWay, UpdateSourceTrigger=Explicit}" KeyDown="TextSearch_KeyDown" />
       <Button Grid.Column="4" Content="▼" Margin="1,0" Click="ButtonTextSearchDown_Click" ToolTip.Tip="Find next" />
       <Button Grid.Column="5" Content="▲" Margin="1,0,2,0" Click="ButtonTextSearchUp_Click" ToolTip.Tip="Find previous" />
-      <TextBox Grid.Column="6" Name="TextDatePosition" Margin="2,0,2,0" Watermark="Go to timestamp"
+      <TextBox Grid.Column="6" Name="TextDatePosition" Margin="2,0,2,0" PlaceholderText="Go to timestamp"
                Text="{Binding DatePosition, Mode=TwoWay, UpdateSourceTrigger=Explicit}" KeyDown="TextDatePosition_KeyDown" />
     </Grid>
 
