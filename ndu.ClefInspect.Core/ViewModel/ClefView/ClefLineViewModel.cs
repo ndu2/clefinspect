@@ -87,7 +87,7 @@ namespace ndu.ClefInspect.ViewModel.ClefView
                 if (l != null)
                 {
                     if (l.StartsWith('e') || l.StartsWith('E') || l.StartsWith('f') || l.StartsWith('F'))
-                        return ClefColor.Red;
+                        return ClefColor.SafetyOrange;
                     if (l.StartsWith('w') || l.StartsWith('W'))
                         return ClefColor.Yellow;
                     if (l.StartsWith('i') || l.StartsWith('I') || l.Length == 0)
