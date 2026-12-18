@@ -29,8 +29,8 @@ namespace ndu.ClefInspect.Tests.Model
         [TestMethod]
         public void ParseNamedColor_MatchesKnownColor()
         {
-            Assert.AreEqual(ClefColor.Red, ClefColor.Parse("Red"));
-            Assert.AreEqual("#FFFF0000", ClefColor.Parse("Red").ToString());
+            Assert.AreEqual(ClefColor.Yellow, ClefColor.Parse("Yellow"));
+            Assert.AreEqual("#FFFFFF00", ClefColor.Parse("Yellow").ToString());
         }
 
         [TestMethod]
