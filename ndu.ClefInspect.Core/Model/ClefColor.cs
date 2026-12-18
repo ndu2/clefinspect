@@ -26,7 +26,7 @@ namespace ndu.ClefInspect.Model
         public static ClefColor WindowText => new(0xFF, 0x00, 0x00, 0x00);
         public static ClefColor GrayText => new(0xFF, 0x80, 0x80, 0x80);
         public static ClefColor Window => new(0xFF, 0xFF, 0xFF, 0xFF);
-        public static ClefColor Red => new(0xFF, 0xFF, 0x00, 0x00);
+        public static ClefColor Red => new(0xFF, 0xFF, 0x6F, 0x00);
         public static ClefColor Yellow => new(0xFF, 0xFF, 0xFF, 0x00);
         public static ClefColor LightSkyBlue => new(0xFF, 0x87, 0xCE, 0xFA);
 
