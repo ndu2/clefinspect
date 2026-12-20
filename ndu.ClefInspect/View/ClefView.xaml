@@ -42,6 +42,7 @@
                     Orientation="Horizontal" >
             <TextBlock Padding="2,2,0,10" Text="{Binding FileInfo}" />
             <TextBlock Padding="10,2,0,10" Text="{Binding DateInfo}" />
+            <TextBlock Padding="10,2,0,10" Text="{Binding TimeZoneInfo}" />
         </StackPanel>
         <ItemsControl Grid.Row="2" Grid.Column="0" Grid.ColumnSpan="7"
             ItemsSource="{Binding VisibleFilters}" >

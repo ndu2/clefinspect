@@ -1,19 +1,32 @@
-﻿using System.Collections.ObjectModel;
+﻿using ndu.ClefInspect.Model;
+using System.Collections.ObjectModel;
 using System.ComponentModel;
+using System.Diagnostics;
+using System.Text.RegularExpressions;
 
 namespace ndu.ClefInspect.ViewModel.ClefView
 {
-    public class ClefViewSettings : INotifyPropertyChanged
+    public partial class ClefViewSettings : INotifyPropertyChanged
     {
         private readonly MainViewSettings _settings;
         private DateTime? _refTimeStamp;
+        private readonly ObservableCollection<SourceTimeZone> _sourceTimeZones;
 
         public ClefViewSettings(MainViewSettings settings)
         {
             _settings = settings;
             IgnoredEventId = new ObservableCollection<string>(_settings.HideEventIds);
+            SourceTimeZoneConfig = TimeZones.LogfileDefaultTimeZone;
+            _sourceTimeZones = [];
+            _sourceTimeZones.Add(new SourceTimeZone(TimeZones.AutoTimeZoneString, this));
+            _sourceTimeZones.Add(new SourceTimeZone(TimeZones.LocalSystemTimeZoneString, this));
+            foreach (string tx in TimeZones.AllTimeZones)
+            {
+                _sourceTimeZones.Add(new SourceTimeZone(tx, this));
+            }
             LoadDefaults();
         }
+
         public event PropertyChangedEventHandler? PropertyChanged;
         public ReadOnlyCollection<Model.Configuration.PinPresetOptions> PinPresets => _settings.PinPresets;
 
@@ -45,6 +58,7 @@ namespace ndu.ClefInspect.ViewModel.ClefView
             DetailView = _settings.ViewSettings.DetailView;
             DetailViewFraction = _settings.ViewSettings.DetailViewFraction;
             TextSearchMsgOnly = _settings.ViewSettings.TextSearchMsgOnly;
+            SourceTimeZoneConfig = _settings.ViewSettings.SourceTimeZoneConfig;
         }
         public void StoreAsDefaults()
         {
@@ -53,6 +67,7 @@ namespace ndu.ClefInspect.ViewModel.ClefView
             _settings.ViewSettings.DetailView = DetailView;
             _settings.ViewSettings.DetailViewFraction = DetailViewFraction;
             _settings.ViewSettings.TextSearchMsgOnly = TextSearchMsgOnly;
+            _settings.ViewSettings.SourceTimeZoneConfig = SourceTimeZoneConfig;
         }
         public bool IsVisibleFilterByDefault(string filter)
         {
@@ -78,8 +93,22 @@ namespace ndu.ClefInspect.ViewModel.ClefView
                 _settings.ViewSettings.DefaultColumnVisibility.Add(s);
             }
         }
-        public string? Format(DateTime? dt) => MainViewSettings.Format(dt, LocalTime);
 
+        public TimeZoneSource? GetTimeZoneForDateFormat()
+        {
+            if (SourceTimeZoneConfig == TimeZones.AutoTimeZoneString)
+            {
+                return SourceTimeZoneAutoDetected;
+            }
+            if (SourceTimeZoneConfig == TimeZones.LocalSystemTimeZoneString)
+            {
+                return null;
+            }
+            return _sourceTimeZoneConfigAsTimeZoneSource;
+        }
+
+        public string? Format(DateTime? dt) => MainViewSettings.Format(dt, LocalTime, GetTimeZoneForDateFormat());
+        
         public bool LocalTime
         {
             get;
@@ -140,6 +169,48 @@ namespace ndu.ClefInspect.ViewModel.ClefView
                 }
             }
         }
+
+        /// <summary>
+        /// cache for SourceTimeZoneConfig as TimeZoneSource?
+        /// </summary>
+        private TimeZoneSource? _sourceTimeZoneConfigAsTimeZoneSource;
+
+        public string SourceTimeZoneConfig
+        {
+            get;
+            set
+            {
+                if (field != value)
+                {
+                    if (TimeZones.UtcOffsetLookup.TryGetValue(value, out int minutes))
+                    {
+                        _sourceTimeZoneConfigAsTimeZoneSource = new TimeZoneSource(minutes);
+                    }
+                    else
+                    {
+                        _sourceTimeZoneConfigAsTimeZoneSource = null;
+                    }
+                    field = value;
+                    PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(SourceTimeZoneConfig)));
+                }
+            }
+        }
+
+        public ObservableCollection<SourceTimeZone> SourceTimeZones => _sourceTimeZones;
+
+        public TimeZoneSource? SourceTimeZoneAutoDetected
+        {
+            get;
+            set
+            {
+                if (field != value)
+                {
+                    field = value;
+                    PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(SourceTimeZoneAutoDetected)));
+                }
+            }
+        }
+        public int SourceTimeZoneAutoDetectUseFirstNLines { get; } = 10;
 
         public void ResetView()
         {

@@ -9,8 +9,9 @@ namespace ndu.ClefInspect.ViewModel
     public class MainViewSettings
     {
         private readonly Configuration _configuration;
-        private static readonly IFormatProvider local = CultureInfo.CurrentCulture.DateTimeFormat;
-        private static readonly string utc = CultureInfo.InvariantCulture.DateTimeFormat.UniversalSortableDateTimePattern;
+        private static readonly IFormatProvider timeFormatLocal = CultureInfo.CurrentCulture.DateTimeFormat;
+        private static readonly string timeFormatUtc = CultureInfo.InvariantCulture.DateTimeFormat.UniversalSortableDateTimePattern;
+        private static readonly string timeFormatSource = "yyyy'-'MM'-'dd HH':'mm':'ss";
         public MainViewSettings()
         {
             // load defaults
@@ -61,7 +62,7 @@ namespace ndu.ClefInspect.ViewModel
 
         static MainViewSettings()
         {
-            DateWidthText = DateTime.Now.ToString(utc) + "W";
+            DateWidthText = DateTime.Now.ToString(timeFormatUtc) + "UTC+00:00";
             ClefLineFormatString = "{0,-" + DateWidthText.Length + "} {1,-" + LevelWidthText.Length + "} {2}";
             ClefLineNoLogFormatString = "{0,-" + DateWidthText.Length + "} {1,-" + LevelWidthText.Length + "}";
             ClefColFormatString = "{0,-" + DefaultColWidthText.Length + "}";
@@ -72,19 +73,23 @@ namespace ndu.ClefInspect.ViewModel
 
         public static string DateWidthText { get; }
 
-        public static string? Format(DateTime? dt, bool localTime)
+        public static string? Format(DateTime? dt, bool localTime, TimeZoneSource? tz)
         {
             if (dt == null)
             {
                 return null;
             }
-            if (localTime)
+            if (localTime && tz == null)
             {
-                return dt.Value.ToString(local);
+                return dt.Value.ToString(timeFormatLocal);
+            }
+            else if (localTime && tz != null)
+            {
+                return dt.Value.ToUniversalTime().AddMinutes(tz.TzMinutes).ToString(timeFormatSource)+tz.NameShort;
             }
             else
             {
-                return dt.Value.ToUniversalTime().ToString(utc);
+                return dt.Value.ToUniversalTime().ToString(timeFormatUtc);
             }
         }
         public static string Format(ClefLineViewModel line)
