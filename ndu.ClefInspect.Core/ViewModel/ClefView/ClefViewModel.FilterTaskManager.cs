@@ -1,5 +1,4 @@
 ﻿using ndu.ClefInspect.Model;
-using ndu.ClefInspect.Services;
 using System.Collections.Specialized;
 using static ndu.ClefInspect.Model.LinesChangedEventArgs;
 
@@ -17,8 +16,8 @@ namespace ndu.ClefInspect.ViewModel.ClefView
             private readonly ClefViewSettings _settings = settings;
             private int _nextItemFromSource = 0;
 
-            public void Filter(List<IMatcher> matchers, LinesChangedEventArgsAction action, bool pinPresetChanged,
-                Action<int, bool> onChanged)
+            public void Filter(List<IMatcher> matchers, LinesChangedEventArgsAction action, bool pinPresetChanged, bool detectTimeZone,
+                Action<int, bool, TimeZoneSource?> onChanged)
             {
 
                 Task? previousFilterTask = _filterTask;
@@ -43,6 +42,7 @@ namespace ndu.ClefInspect.ViewModel.ClefView
                     filters: matchers,
                     action: _filterAction,
                     pinPresetChanged: _pinPresetChanged,
+                    detectTimeZone: detectTimeZone,
                     onRun: () =>
                     {
                         if (previousFilterTask != null && previousCancellationToken != null)
@@ -62,8 +62,8 @@ namespace ndu.ClefInspect.ViewModel.ClefView
             }
             public Task Reload(List<IMatcher> filters,
                 LinesChangedEventArgsAction action,
-                bool pinPresetChanged,
-                Action onRun, Action<int, bool> onChanged,
+                bool pinPresetChanged, bool detectTimeZone,
+                Action onRun, Action<int, bool, TimeZoneSource?> onChanged,
                 CancellationToken cancellationToken)
             {
                 if (action == LinesChangedEventArgsAction.None)
@@ -89,10 +89,25 @@ namespace ndu.ClefInspect.ViewModel.ClefView
                 List<ClefLineViewModel> result = new(clefLines);
                 return Task.Run(() =>
                 {
+                    TimeZoneSource? sourceTimeZone = null;
                     onRun();
                     (object?, int) added = (null, 0);
                     bool changedAlot = false;
                     IList<ClefLine> lines = clef.ViewFrom(sourceIdx);
+                    {
+                        if (detectTimeZone && sourceIdx < _clefViewModel.Settings.SourceTimeZoneAutoDetectUseFirstNLines)
+                        {
+                            TimeZoneDetector tzReconstructor = new TimeZoneDetector();
+                            for (int i = 0; i < lines.Count && i < _clefViewModel.Settings.SourceTimeZoneAutoDetectUseFirstNLines - sourceIdx; i++)
+                            {
+                                sourceTimeZone = tzReconstructor.DetermineTzMinutes(lines[i]);
+                                if (sourceTimeZone != null)
+                                {
+                                    break;
+                                }
+                            }
+                        }
+                    }
                     List<int> notifyHiddenChangedOn = [];
                     for (int i = 0; i < lines.Count; ++i)
                     {
@@ -194,7 +209,7 @@ namespace ndu.ClefInspect.ViewModel.ClefView
                                 clefLines.NotifyCollectionChanged(new NotifyCollectionChangedEventArgs(NotifyCollectionChangedAction.Add, added.Item1, added.Item2));
                             }
                         }
-                        onChanged(selectedIndex, forceIdxChange);
+                        onChanged(selectedIndex, forceIdxChange, sourceTimeZone);
                     });
                 }, cancellationToken);
             }

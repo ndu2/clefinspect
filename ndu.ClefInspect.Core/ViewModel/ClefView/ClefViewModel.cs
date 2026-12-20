@@ -1,8 +1,6 @@
 ﻿using ndu.ClefInspect.Model;
 using System.Collections.ObjectModel;
-using System.Collections.Specialized;
 using System.ComponentModel;
-using System.IO;
 using System.Text;
 using System.Windows.Input;
 
@@ -48,6 +46,8 @@ namespace ndu.ClefInspect.ViewModel.ClefView
             _calculationRunning = false;
             DetailViewInit();
             PropertyChangedEventManager.AddHandler(_settings, OnSessionSettingsLocalTimeChanged, nameof(_settings.LocalTime));
+            PropertyChangedEventManager.AddHandler(_settings, OnSessionSettingsLocalTimeChanged, nameof(_settings.SourceTimeZoneConfig));
+            PropertyChangedEventManager.AddHandler(_settings, OnSessionSettingsLocalTimeChanged, nameof(_settings.SourceTimeZoneAutoDetected));
             PropertyChangedEventManager.AddHandler(_settings, OnSessionSettingsOneLineOnlyChanged, nameof(_settings.OneLineOnly));
             PropertyChangedEventManager.AddHandler(_settings, OnSessionSettingsDetailViewChanged, nameof(_settings.DetailView));
             PropertyChangedEventManager.AddHandler(_settings, OnSessionSettingsDetailViewChanged, nameof(_settings.DetailViewFraction));
@@ -88,6 +88,8 @@ namespace ndu.ClefInspect.ViewModel.ClefView
         private void OnSessionSettingsLocalTimeChanged(object? sender, PropertyChangedEventArgs e)
         {
             PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(DatePosition)));
+            PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(DateInfo)));
+            PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(TimeZoneInfo)));
             foreach (ClefLineViewModel lvm in ClefLines)
             {
                 lvm.NotifySettingsLocalTimeChanged();
@@ -254,20 +256,26 @@ namespace ndu.ClefInspect.ViewModel.ClefView
             _filterTaskManager.Filter(matchers: matchers,
                 action: e.Action,
                 pinPresetChanged: pinPresetChanged,
-                onChanged: (selectedIndex, forceChange) =>
+                detectTimeZone: Settings.SourceTimeZoneAutoDetected == null,
+                onChanged: (selectedIndex, forceChange, tz) =>
                  {
-                    if (forceChange)
-                    {
-                        // force PropertyChangedEventArgs associated with SelectedIndex
-                        _selectedIndex = -1;
-                    }
-                    SelectedIndex = selectedIndex;
-                    PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(DateInfo)));
-                    PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(FileInfo)));
-                    Reloaded?.Invoke(forceChange);
-                    CalculationRunning = false;
+                     if (tz != null)
+                     {
+                         Settings.SourceTimeZoneAutoDetected = tz;
+                     }
+                     if (forceChange)
+                     {
+                         // force PropertyChangedEventArgs associated with SelectedIndex
+                         _selectedIndex = -1;
+                     }
+                     SelectedIndex = selectedIndex;
+                     PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(DateInfo)));
+                     PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(FileInfo)));
+                     Reloaded?.Invoke(forceChange);
+                     CalculationRunning = false;
                  });
         }
+
         public ObservableCollection<DataColumnView> DataColumns => _dataColumns;
 
         private List<IMatcher> CreateMatchers()
@@ -327,6 +335,22 @@ namespace ndu.ClefInspect.ViewModel.ClefView
                 }
             }
         }
+
+        public string TimeZoneInfo
+        {
+            get
+            {
+                if(Settings.SourceTimeZoneAutoDetected != null)
+                {
+                    return "Time Zone of Logfile: " + Settings.SourceTimeZoneAutoDetected.Name;
+                }
+                else
+                {
+                    return "Time Zone of Logfile: unknown";
+                }
+            }
+        }
+
         public FilteredClef ClefLines { get; set; }
 
         public bool AutoUpdate { get; set; }

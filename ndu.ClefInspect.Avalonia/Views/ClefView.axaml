@@ -12,6 +12,7 @@
     <StackPanel Grid.Row="1" Orientation="Horizontal">
       <TextBlock Padding="2,2,0,6" Text="{Binding FileInfo}" />
       <TextBlock Padding="10,2,0,6" Text="{Binding DateInfo}" />
+      <TextBlock Padding="10,2,0,6" Text="{Binding TimeZoneInfo}" />
     </StackPanel>
 
     <!-- Visible filters -->

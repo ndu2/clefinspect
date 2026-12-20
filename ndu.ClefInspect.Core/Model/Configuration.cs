@@ -26,6 +26,7 @@ namespace ndu.ClefInspect.Model
             public double DetailViewFraction { get; set; } = 0.33;
             public bool DetailView { get; set; } = false;
             public bool TextSearchMsgOnly { get; set; } = true;
+            public string SourceTimeZoneConfig { get; set; } = TimeZones.LogfileDefaultTimeZone;
         }
 
         public class SessionOptions
