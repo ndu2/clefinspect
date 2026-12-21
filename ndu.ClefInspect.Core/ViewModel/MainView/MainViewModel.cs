@@ -1,7 +1,6 @@
 ﻿using ndu.ClefInspect.Model;
 using System.Collections.ObjectModel;
 using System.ComponentModel;
-using System.IO;
 using System.Windows.Input;
 
 namespace ndu.ClefInspect.ViewModel.MainView

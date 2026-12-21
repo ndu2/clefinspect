@@ -1,8 +1,6 @@
 ﻿using ndu.ClefInspect.Model;
 using System.Collections.ObjectModel;
 using System.ComponentModel;
-using System.Diagnostics;
-using System.Text.RegularExpressions;
 
 namespace ndu.ClefInspect.ViewModel.ClefView
 {

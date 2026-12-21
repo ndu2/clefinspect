@@ -7,7 +7,7 @@
         public static string AutoTimeZoneString => "Time Zone of Logfile";
         public static string[] AllTimeZones => utcOffsets;
 
-        readonly static string[] utcOffsets = [
+        private static readonly string[] utcOffsets = [
             "UTC-12:00",
             "UTC-11:00",
             "UTC-10:00",
@@ -49,8 +49,9 @@
             "UTC+13:45",
             "UTC+14:00"
             ];
+        public static Dictionary<string, int> UtcOffsetLookup => _utcOffsetLookup;
 
-        public static Dictionary<string, int> UtcOffsetLookup = new Dictionary<string, int>()
+        private static readonly Dictionary<string, int> _utcOffsetLookup = new()
         {
             {"UTC-12:00",-12*60-00},
             {"UTC-11:00",-11*60-00},

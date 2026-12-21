@@ -2,7 +2,6 @@
 using ndu.ClefInspect.ViewModel.ClefView;
 using System.Collections.ObjectModel;
 using System.Globalization;
-using System.IO;
 
 namespace ndu.ClefInspect.ViewModel
 {
@@ -27,7 +26,7 @@ namespace ndu.ClefInspect.ViewModel
 
         public void AddRecentFile(List<FileInfo> fileNames)
         {
-            List<string> names = fileNames.Select(fn => fn.FullName).ToList();
+            List<string> names = [.. fileNames.Select(fn => fn.FullName)];
             string recentEntry = String.Join(Fsep, names);
             // Remove (if available) and insert at 0 to re-order the recent files list.
             // Both are slow (log(n)), but as there are not much entries in the array, this poses no problem.

@@ -6,7 +6,7 @@ namespace ndu.ClefInspect.ViewModel.ClefView
     {
         public class SourceTimeZone : INotifyPropertyChanged
         {
-            ClefViewSettings _clefViewSettings;
+            readonly ClefViewSettings _clefViewSettings;
             public SourceTimeZone(string timezone, ClefViewSettings clefViewSettings)
             {
                 TimeZone = timezone;

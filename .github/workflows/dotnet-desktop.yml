@@ -103,11 +103,11 @@ jobs:
 
     - name: Publish
       if: ${{ (matrix.configuration == 'Release') && inputs.publishbuilds }}
-      run: dotnet publish --configuration Release -p:PublishProfile=ClefInspect
+      run: dotnet publish ndu.ClefInspect\ndu.ClefInspect.csproj --configuration Release -p:PublishProfile=ClefInspect
 
     - name: Publish (self contained)
       if: ${{ (matrix.configuration == 'Release') && inputs.publishbuilds }}
-      run: dotnet publish --configuration Release -p:PublishProfile=ClefInspect-selfContained
+      run: dotnet publish ndu.ClefInspect\ndu.ClefInspect.csproj --configuration Release -p:PublishProfile=ClefInspect-selfContained
 
     - name: Publish Build Artifacts
       if: ${{ (matrix.configuration == 'Release') && inputs.publishbuilds }}
