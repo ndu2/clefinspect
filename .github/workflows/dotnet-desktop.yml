@@ -71,19 +71,19 @@ jobs:
 
     steps:
     - name: Checkout
-      uses: actions/checkout@v4
+      uses: actions/checkout@v7
       with:
         fetch-depth: 0
 
     # Install the .NET Core workload
     - name: Install .NET Core
-      uses: actions/setup-dotnet@v4
+      uses: actions/setup-dotnet@v6
       with:
         dotnet-version: 10.0.x
 
     # Add  MSBuild to the PATH: https://github.com/microsoft/setup-msbuild
     - name: Setup MSBuild.exe
-      uses: microsoft/setup-msbuild@v2
+      uses: microsoft/setup-msbuild@v3
 
     # Execute all unit tests in the solution
     - name: Execute unit tests
@@ -111,7 +111,7 @@ jobs:
 
     - name: Publish Build Artifacts
       if: ${{ (matrix.configuration == 'Release') && inputs.publishbuilds }}
-      uses: actions/upload-artifact@v4
+      uses: actions/upload-artifact@v7
       with:
         name: ClefInspect-${{ github.ref_name }}-Windows
         path: |
@@ -119,7 +119,7 @@ jobs:
 
     - name: Publish Build Artifacts (self contained)
       if: ${{ (matrix.configuration == 'Release') && inputs.publishbuilds }}
-      uses: actions/upload-artifact@v4
+      uses: actions/upload-artifact@v7
       with:
         name: ClefInspect-${{ github.ref_name }}-Windows-self-contained
         path: |
