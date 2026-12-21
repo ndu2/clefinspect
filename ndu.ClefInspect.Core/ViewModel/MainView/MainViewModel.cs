@@ -90,6 +90,20 @@ namespace ndu.ClefInspect.ViewModel.MainView
             }
         }
 
+        public bool DarkTheme
+        {
+            get => string.Equals(Settings.ViewSettings.Theme, "Dark", StringComparison.OrdinalIgnoreCase);
+            set
+            {
+                if (DarkTheme != value)
+                {
+                    Settings.ViewSettings.Theme = value ? "Dark" : "Light";
+                    PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(DarkTheme)));
+                    Settings.Persist();
+                }
+            }
+        }
+
         public void OpenFile(FileInfo fileName)
         {
             Settings.AddRecentFile([fileName]);
