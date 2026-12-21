@@ -467,7 +467,7 @@ namespace ndu.ClefInspect.ViewModel.ClefView
                 }
                 else
                 {
-                    DateTime dt = DateTime.Parse(value);
+                    DateTime dt = _settings.Parse(value);
                     _settings.RefTimeStamp = dt;
 
                     int i = 0;

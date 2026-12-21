@@ -106,6 +106,7 @@ namespace ndu.ClefInspect.ViewModel.ClefView
         }
 
         public string? Format(DateTime? dt) => MainViewSettings.Format(dt, LocalTime, GetTimeZoneForDateFormat());
+        public DateTime Parse(string s) => MainViewSettings.Parse(s, LocalTime, GetTimeZoneForDateFormat());
         
         public bool LocalTime
         {
