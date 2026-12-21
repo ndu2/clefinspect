@@ -85,12 +85,8 @@
                   Name="ListViewLogEntries"
                   Margin="2,2,2,2"
                   VirtualizingPanel.VirtualizationMode="Recycling"
+                  ItemContainerStyle="{DynamicResource EventListItemStyle}"
                   >
-                <ListView.ItemContainerStyle>
-                    <Style TargetType="ListViewItem">
-                        <Setter Property="HorizontalContentAlignment" Value="Stretch" />
-                    </Style>
-                </ListView.ItemContainerStyle>
                 <ListView.Resources>
                     <GridView x:Key="User">
                         <GridViewColumn Header="Pin / Hide" Width="{Binding ElementName=clefView, Path=PinWidth}">
@@ -139,11 +135,9 @@
                         </GridViewColumn>
                     </GridView>
                 </ListView.Resources>
-                <ListView.Style>
-                    <Style TargetType="ListView">
-                        <Setter Property="View" Value="{StaticResource User}" />
-                    </Style>
-                </ListView.Style>
+                <ListView.View>
+                    <StaticResource ResourceKey="User" />
+                </ListView.View>
                 <ListView.ContextMenu>
                     <ContextMenu>
                         <MenuItem Header="Copy Selected Entries to Clipboard" Icon="{StaticResource icon_copy}" Click="CopySelected_Click" InputGestureText="Ctrl+C" />

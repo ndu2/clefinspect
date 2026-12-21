@@ -28,5 +28,14 @@ namespace ndu.ClefInspect
             _instanceManager?.Dispose();
             _instanceManager = null;
         }
+
+        public static void ApplyTheme(bool dark)
+        {
+            // the theme dictionary is the first merged dictionary in App.xaml
+            Current.Resources.MergedDictionaries[0] = new ResourceDictionary
+            {
+                Source = new Uri(dark ? "/Resources/DarkTheme.xaml" : "/Resources/LightTheme.xaml", UriKind.Relative)
+            };
+        }
     }
 }

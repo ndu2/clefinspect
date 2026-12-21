@@ -5,6 +5,7 @@
     <Application.Resources>
         <ResourceDictionary>
             <ResourceDictionary.MergedDictionaries>
+                <ResourceDictionary Source="/Resources/LightTheme.xaml" />
                 <ResourceDictionary  Source="/Resources/ClefIcons.xaml" />
                 <ResourceDictionary Source="/Resources/Close.xaml" />
                 <ResourceDictionary Source="/Resources/Pin.xaml" />
@@ -30,19 +31,6 @@
                 <ResourceDictionary Source="Resources/FindPrevious.xaml" />
                 <ResourceDictionary Source="Resources/FindNext.xaml" />
             </ResourceDictionary.MergedDictionaries>
-            <Style x:Key="TailToggleButton" TargetType="ToggleButton">
-                <Style.Setters>
-                    <Setter Property="Content" Value="{StaticResource icon_download}" />
-                </Style.Setters>
-                <Style.Triggers>
-                    <Trigger Property="IsChecked" Value="True">
-                        <Setter Property="Content" Value="{StaticResource icon_download}" />
-                    </Trigger>
-                    <Trigger Property="IsChecked" Value="False">
-                        <Setter Property="Content" Value="{StaticResource icon_pause}" />
-                    </Trigger>
-                </Style.Triggers>
-            </Style>
             <Style x:Key="PinToggleButton" TargetType="ToggleButton">
                 <Setter Property="Template">
                     <Setter.Value>

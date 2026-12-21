@@ -1,0 +1,31 @@
+<ResourceDictionary xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation">
+    <x:Static x:Key="WindowBackgroundBrush" Member="SystemColors.WindowBrush" />
+    <x:Static x:Key="WindowForegroundBrush" Member="SystemColors.WindowTextBrush" />
+
+    <!-- icon colors, keys as used by the icons in Resources/ -->
+    <SolidColorBrush x:Key="light-defaultgrey" Color="#212121" Opacity="1" />
+    <SolidColorBrush x:Key="light-defaultgrey-10" Color="#212121" Opacity="0.1" />
+    <SolidColorBrush x:Key="light-blue" Color="#005dba" Opacity="1" />
+    <SolidColorBrush x:Key="light-blue-10" Color="#005dba" Opacity="0.1" />
+    <SolidColorBrush x:Key="light-red" Color="#c50b17" Opacity="1" />
+    <SolidColorBrush x:Key="light-yellow" Color="#996f00" Opacity="1" />
+    <SolidColorBrush x:Key="light-yellow-10" Color="#996f00" Opacity="0.1" />
+    <SolidColorBrush x:Key="white" Color="#ffffff" Opacity="1" />
+
+    <Style x:Key="TailToggleButton" TargetType="ToggleButton">
+        <Style.Setters>
+            <Setter Property="Content" Value="{DynamicResource icon_download}" />
+        </Style.Setters>
+        <Style.Triggers>
+            <Trigger Property="IsChecked" Value="True">
+                <Setter Property="Content" Value="{DynamicResource icon_download}" />
+            </Trigger>
+            <Trigger Property="IsChecked" Value="False">
+                <Setter Property="Content" Value="{DynamicResource icon_pause}" />
+            </Trigger>
+        </Style.Triggers>
+    </Style>
+    <Style x:Key="EventListItemStyle" TargetType="ListViewItem">
+        <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+    </Style>
+</ResourceDictionary>
