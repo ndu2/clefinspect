@@ -90,6 +90,20 @@ namespace ndu.ClefInspect.ViewModel.MainView
             }
         }
 
+        public string Theme
+        {
+            get => Settings.ViewSettings.Theme;
+            set
+            {
+                if (Settings.ViewSettings.Theme != value)
+                {
+                    Settings.ViewSettings.Theme = value;
+                    PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(Theme)));
+                    Settings.Persist();
+                }
+            }
+        }
+
         public void OpenFile(FileInfo fileName)
         {
             Settings.AddRecentFile([fileName]);
