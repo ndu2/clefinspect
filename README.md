@@ -68,6 +68,8 @@ ClefInspect is distributed in a zip. Just extract the zip to a folder of your ch
 
 You may want to put a file `ClefInspect.defaults.json` in the folder of `ClefInspect.exe`. With `"WriteableConfig": true`, ClefInspect will track recent files.
 
+`viewSettings.Theme` selects the color theme of the Avalonia app: `"System"` (default, follows the Windows app mode), `"Light"` or `"Dark"`. The menu entry *Settings* -> *Theme* switches the theme at runtime and stores it if `"WriteableConfig": true`.
+
 Example:
 
 	{
@@ -86,7 +88,8 @@ Example:
 		],
 		"DetailViewFraction": 0.33,
 		"DetailView": false,
-		"TextSearchMsgOnly": true
+		"TextSearchMsgOnly": true,
+		"Theme": "System"
 	},
 	"session": {
 		"MaxFiles": 10,
