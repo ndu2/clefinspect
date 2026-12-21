@@ -79,7 +79,9 @@ namespace ndu.ClefInspect.ViewModel.ClefView
         public string? Level => ClefLine.Level;
 
 
-        public ClefColor LevelBackground
+        public enum LevelCategories { Other, Error, Warning, Information }
+
+        public LevelCategories LevelCategory
         {
             get
             {
@@ -87,15 +89,23 @@ namespace ndu.ClefInspect.ViewModel.ClefView
                 if (l != null)
                 {
                     if (l.StartsWith('e') || l.StartsWith('E') || l.StartsWith('f') || l.StartsWith('F'))
-                        return ClefColor.SafetyOrange;
+                        return LevelCategories.Error;
                     if (l.StartsWith('w') || l.StartsWith('W'))
-                        return ClefColor.Yellow;
+                        return LevelCategories.Warning;
                     if (l.StartsWith('i') || l.StartsWith('I') || l.Length == 0)
-                        return ClefColor.LightSkyBlue;
+                        return LevelCategories.Information;
                 }
-                return ClefColor.Window;
+                return LevelCategories.Other;
             }
         }
+
+        public ClefColor LevelBackground => LevelCategory switch
+        {
+            LevelCategories.Error => ClefColor.SafetyOrange,
+            LevelCategories.Warning => ClefColor.Yellow,
+            LevelCategories.Information => ClefColor.LightSkyBlue,
+            _ => ClefColor.Window,
+        };
         public string? Message => _settings.OneLineOnly ? _messageOneLine : ClefLine.Message;
 
         public string? MessageMultiline => ClefLine.Message;

@@ -31,6 +31,20 @@
                 <ResourceDictionary Source="Resources/FindPrevious.xaml" />
                 <ResourceDictionary Source="Resources/FindNext.xaml" />
             </ResourceDictionary.MergedDictionaries>
+            <Style x:Key="LevelTextBlock" TargetType="TextBlock">
+                <Setter Property="Background" Value="{DynamicResource WindowBackgroundBrush}" />
+                <Style.Triggers>
+                    <DataTrigger Binding="{Binding LevelCategory}" Value="Error">
+                        <Setter Property="Background" Value="{DynamicResource LevelErrorBackgroundBrush}" />
+                    </DataTrigger>
+                    <DataTrigger Binding="{Binding LevelCategory}" Value="Warning">
+                        <Setter Property="Background" Value="{DynamicResource LevelWarningBackgroundBrush}" />
+                    </DataTrigger>
+                    <DataTrigger Binding="{Binding LevelCategory}" Value="Information">
+                        <Setter Property="Background" Value="{DynamicResource LevelInformationBackgroundBrush}" />
+                    </DataTrigger>
+                </Style.Triggers>
+            </Style>
             <Style x:Key="PinToggleButton" TargetType="ToggleButton">
                 <Setter Property="Template">
                     <Setter.Value>

@@ -239,7 +239,5 @@ namespace ndu.ClefInspect.ViewModel.MainView
             }
         }
         public bool ShowOpenFileOptions => _selectedFiles != null && _selectedFiles.Length > 0;
-        public static ClefColor ShowOpenFileForeground => ClefColor.WindowText;
-        public static ClefColor ShowOpenFileBackground => ClefColor.Window;
     }
 }
