@@ -150,6 +150,7 @@
                 </MenuItem>
                 <MenuItem Header="_Details" IsCheckable="True" IsChecked="{Binding ActiveTab.ClefViewModel.Settings.DetailView}"
                           IsEnabled="{Binding ActiveTab, Converter={StaticResource NullBoolFalseConverter}, FallbackValue=false}"/>
+                <MenuItem Header="Dar_k Theme" IsCheckable="True" IsChecked="{Binding DarkTheme}"/>
                 <Separator />
                 <MenuItem Header="_Filter" ItemsSource="{Binding ActiveTab.ClefViewModel.Filters}" Command="{Binding ActiveTab.ClefViewModel.FiltersMenu, FallbackValue={StaticResource CannotExecuteCommand}}">
                     <MenuItem.ItemContainerStyle>
