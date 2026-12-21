@@ -7,7 +7,8 @@ using System.Text.Unicode;
 
 namespace ndu.ClefInspect.Model
 {
-    public class ClefLine(long sort, JsonObject? line)
+    // TODO: handle default / not available
+    public class ClefLine(long sort, JsonObject? line, string sourceFile = "", int lineNumber = 0)
     {
 
         private static readonly JsonSerializerOptions _showUnicode = new()
@@ -134,6 +135,8 @@ namespace ndu.ClefInspect.Model
         public HashSet<PinPreset> PinPreset { get; } = [];
         public bool Ignore { get; set; } = false;
         public bool Hide { get; set; } = false;
+        public string Ref { get; } = sourceFile + ":" + lineNumber;
+
         public override string ToString()
         {
             return $"{Time};{Level};{Message}";

@@ -219,6 +219,7 @@ namespace ndu.ClefInspect.Model
                         _lines.Clear();
                         uiUpdateTimer.Notify(LinesChangedEventArgsAction.Reset);
                     }
+                    int lines = _lines.Count;
                     if (file.Length == _seekPos)
                     {
                         return (true, true);
@@ -254,7 +255,7 @@ namespace ndu.ClefInspect.Model
                                     if (bytesAvailPref != endline)
                                     {
                                         JsonObject? logline = Scan(bytes, start, endline);
-                                        _lines.ReplaceLast(CreateClefLine(pos + i, logline));
+                                        _lines.ReplaceLast(CreateClefLine(pos + i, logline, file.Name, _lines.Count - lines));
                                         uiUpdateTimer.Notify(LinesChangedEventArgsAction.Reset);
                                     }
                                     bytesAvailPref = 0;
@@ -262,7 +263,7 @@ namespace ndu.ClefInspect.Model
                                 else
                                 {
                                     JsonObject? logline = Scan(bytes, start, endline);
-                                    _lines.Add(CreateClefLine(pos + i, logline));
+                                    _lines.Add(CreateClefLine(pos + i, logline, file.Name, _lines.Count + 1 - lines));
                                     uiUpdateTimer.Notify(LinesChangedEventArgsAction.Add);
                                 }
                                 start = i + 1;
@@ -308,7 +309,7 @@ namespace ndu.ClefInspect.Model
                         }
                         // end of file. add rest in case there is no newline at the end
                         JsonObject? logline = Scan(bytes, start, start + _bytesAvail);
-                        ClefLine line = new(_seekPos - _bytesAvail, logline);
+                        ClefLine line = new(_seekPos - _bytesAvail, logline, file.Name, replaceLast ? _lines.Count : _lines.Count + 1 - lines);
                         if (replaceLast)
                         {
                             _lines.ReplaceLast(line);
@@ -418,9 +419,9 @@ namespace ndu.ClefInspect.Model
             }
         }
 
-        private ClefLine CreateClefLine(long pos, JsonObject? logline)
+        private ClefLine CreateClefLine(long pos, JsonObject? logline, string file, int line)
         {
-            ClefLine clefLine = new(pos, logline);
+            ClefLine clefLine = new(pos, logline, file, line);
 
             foreach (PinPreset pinPreset in PinPresets)
             {

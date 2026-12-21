@@ -195,6 +195,7 @@ namespace ndu.ClefInspect.ViewModel.ClefView
         {
             get => ClefLine.PinPreset.FirstOrDefault(p => p.Enabled)?.Color ?? ClefColor.GrayText;
         }
+        public string Ref => ClefLine.Ref;
 
         public string? this[string key]
         {

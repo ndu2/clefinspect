@@ -32,6 +32,7 @@ namespace ndu.ClefInspect.ViewModel.MainView
             CloseTab = new CloseTabCommand(this);
             CopySelected = new UserActionCommand(this, ClefView.ClefViewModel.UserAction.Copy);
             CopyClefSelected = new UserActionCommand(this, ClefView.ClefViewModel.UserAction.CopyClef);
+            CopyRefsSelected = new UserActionCommand(this, ClefView.ClefViewModel.UserAction.CopyRefs);
             PinSelected = new UserActionCommand(this, ClefView.ClefViewModel.UserAction.Pin);
             UnpinSelected = new UserActionCommand(this, ClefView.ClefViewModel.UserAction.Unpin);
             HideSelected = new UserActionCommand(this, ClefView.ClefViewModel.UserAction.Hide);
@@ -61,6 +62,7 @@ namespace ndu.ClefInspect.ViewModel.MainView
         public CloseTabCommand CloseTab { get; }
         public UserActionCommand CopySelected { get; }
         public UserActionCommand CopyClefSelected { get; }
+        public UserActionCommand CopyRefsSelected { get; }
         public UserActionCommand PinSelected { get; }
         public UserActionCommand UnpinSelected { get; }
         public UserActionCommand HideSelected { get; }

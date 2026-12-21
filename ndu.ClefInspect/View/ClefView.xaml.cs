@@ -257,6 +257,7 @@ namespace ndu.ClefInspect.View
             {
                 case ClefViewModel.UserAction.Copy: CopySelected(); break;
                 case ClefViewModel.UserAction.CopyClef: CopySelectedClef(); break;
+                case ClefViewModel.UserAction.CopyRefs: CopySelectedRefs(); break;
                 case ClefViewModel.UserAction.Pin: PinSelected(parameter as Brush ?? SystemColors.GrayTextBrush); break;
                 case ClefViewModel.UserAction.Unpin: UnpinSelected(); break;
                 case ClefViewModel.UserAction.Hide: HideSelected(); break;
@@ -300,7 +301,21 @@ namespace ndu.ClefInspect.View
                 Clipboard.SetText(sb.ToString());
             }
         }
+        private void CopySelectedRefs()
+        {
+            StringBuilder sb = new();
+            IList<ClefLineViewModel> sel = GetSelectedInOrder();
+            foreach (ClefLineViewModel line in sel)
+            {
+                sb.AppendLine(line.Ref);
+            }
+            if (sb.Length > 0)
+            {
+                Clipboard.SetText(sb.ToString());
+            }
+        }
         private void CopySelectedClef_Click(object sender, System.Windows.RoutedEventArgs e) => CopySelectedClef();
+        private void CopySelectedRefs_Click(object sender, System.Windows.RoutedEventArgs e) => CopySelectedRefs();
         private void PinSelected(Brush? fg)
         {
             foreach (var item in ListViewLogEntries.SelectedItems)

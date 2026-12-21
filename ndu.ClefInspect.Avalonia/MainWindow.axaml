@@ -9,6 +9,7 @@
     <KeyBinding Gesture="Ctrl+W" Command="{Binding CloseTab}" />
     <KeyBinding Gesture="Ctrl+C" Command="{Binding CopySelected}" />
     <KeyBinding Gesture="Ctrl+Shift+C" Command="{Binding CopyClefSelected}" />
+    <KeyBinding Gesture="Ctrl+Alt+C" Command="{Binding CopyRefsSelected}" />
     <KeyBinding Gesture="Ctrl+P" Command="{Binding PinSelected}" />
     <KeyBinding Gesture="Ctrl+U" Command="{Binding UnpinSelected}" />
     <KeyBinding Gesture="Delete" Command="{Binding HideSelected}" />
@@ -35,6 +36,7 @@
       <MenuItem Header="_Tools">
         <MenuItem Header="_Copy Selected Entries" Command="{Binding CopySelected}" InputGesture="Ctrl+C" />
         <MenuItem Header="Copy Selected Entries (clef format)" Command="{Binding CopyClefSelected}" InputGesture="Ctrl+Shift+C" />
+        <MenuItem Header="Copy References to Selected Entries (@filename:line)" Command="{Binding CopyRefsSelected}" InputGesture="Ctrl+Alt+C" />
         <MenuItem Header="_Pin Selected Entries" Command="{Binding PinSelected}" InputGesture="Ctrl+P" />
         <MenuItem Header="_Unpin Selected Entries" Command="{Binding UnpinSelected}" InputGesture="Ctrl+U" />
         <MenuItem Header="_Hide Selected Entries" Command="{Binding HideSelected}" InputGesture="Delete" />
