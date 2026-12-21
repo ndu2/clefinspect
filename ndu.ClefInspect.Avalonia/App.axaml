@@ -13,17 +13,28 @@
           <SolidColorBrush x:Key="LevelForegroundBrush" Color="#000000" />
         </ResourceDictionary>
         <ResourceDictionary x:Key="Dark">
-          <SolidColorBrush x:Key="LevelErrorBackgroundBrush" Color="#B34A00" />
-          <SolidColorBrush x:Key="LevelWarningBackgroundBrush" Color="#7A6300" />
-          <SolidColorBrush x:Key="LevelInformationBackgroundBrush" Color="#1F5F8B" />
+          <SolidColorBrush x:Key="LevelErrorBackgroundBrush" Color="#7A3A1C" />
+          <SolidColorBrush x:Key="LevelWarningBackgroundBrush" Color="#665A1E" />
+          <SolidColorBrush x:Key="LevelInformationBackgroundBrush" Color="#264F6E" />
           <SolidColorBrush x:Key="LevelOtherBackgroundBrush" Color="Transparent" />
-          <SolidColorBrush x:Key="LevelForegroundBrush" Color="#F0F0F0" />
+          <SolidColorBrush x:Key="LevelForegroundBrush" Color="#E0E0E0" />
         </ResourceDictionary>
       </ResourceDictionary.ThemeDictionaries>
     </ResourceDictionary>
   </Application.Resources>
   <Application.Styles>
-    <FluentTheme />
+    <FluentTheme>
+      <FluentTheme.Palettes>
+        <!-- dark gray surfaces and off-white text instead of the default black and white -->
+        <ColorPaletteResources x:Key="Dark"
+                               RegionColor="#FF1F1F1F"
+                               AltHigh="#FF1F1F1F" AltMediumHigh="#CC1F1F1F" AltMedium="#991F1F1F" AltMediumLow="#661F1F1F" AltLow="#331F1F1F"
+                               BaseHigh="#FFE0E0E0" BaseMediumHigh="#CCE0E0E0" BaseMedium="#99E0E0E0" BaseMediumLow="#66E0E0E0" BaseLow="#33E0E0E0"
+                               ChromeLow="#FF252526" ChromeMediumLow="#FF2D2D30" ChromeMedium="#FF2A2A2A" ChromeHigh="#FF6E6E6E"
+                               ChromeAltLow="#FFE0E0E0" ChromeWhite="#FFE0E0E0" ChromeGray="#FFB0B0B0"
+                               ListLow="#14E0E0E0" ListMedium="#29E0E0E0" />
+      </FluentTheme.Palettes>
+    </FluentTheme>
     <StyleInclude Source="avares://Avalonia.Controls.DataGrid/Themes/Fluent.xaml" />
   </Application.Styles>
 </Application>
