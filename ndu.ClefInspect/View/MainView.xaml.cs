@@ -18,6 +18,16 @@ namespace ndu.ClefInspect.View
             InitializeComponent();
             Version v = Assembly.GetExecutingAssembly().GetName().Version ?? new Version(0, 0, 0, 1);
             this.Title += $" {v.Major}.{v.Minor}.{v.Build}";
+
+            MainViewModel viewModel = (MainViewModel)DataContext;
+            App.ApplyTheme(viewModel.DarkTheme);
+            viewModel.PropertyChanged += (_, e) =>
+            {
+                if (e.PropertyName == nameof(MainViewModel.DarkTheme))
+                {
+                    App.ApplyTheme(viewModel.DarkTheme);
+                }
+            };
         }
         public void OpenFiles(string[] files)
         {
