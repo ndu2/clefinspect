@@ -246,7 +246,7 @@ namespace ndu.ClefInspect.View
                     selected.Add(line);
                 }
             }
-            selected.Sort((x, y) => (int)(x.Sort - y.Sort));
+            selected.Sort(ClefLineHelper.Compare);
             return selected;
         }
 
@@ -304,11 +304,7 @@ namespace ndu.ClefInspect.View
         private void CopySelectedRefs()
         {
             StringBuilder sb = new();
-            IList<ClefLineViewModel> sel = GetSelectedInOrder();
-            foreach (ClefLineViewModel line in sel)
-            {
-                sb.AppendLine(line.Ref);
-            }
+            ClefLineHelper.ConcatAddReferences(sb, GetSelectedInOrder());
             if (sb.Length > 0)
             {
                 Clipboard.SetText(sb.ToString());

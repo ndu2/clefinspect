@@ -6,9 +6,7 @@ using Avalonia.Data;
 using Avalonia.Input;
 using Avalonia.Input.Platform;
 using Avalonia.Layout;
-using Avalonia.Markup.Xaml;
 using Avalonia.Media;
-using Avalonia.VisualTree;
 using ndu.ClefInspect.Avalonia.Converters;
 using ndu.ClefInspect.Model;
 using ndu.ClefInspect.ViewModel.ClefView;
@@ -185,7 +183,7 @@ namespace ndu.ClefInspect.Avalonia.Views
                     selected.Add(line);
                 }
             }
-            selected.Sort((x, y) => Math.Sign(x.Sort - y.Sort));
+            selected.Sort(ClefLineHelper.Compare);
             return selected;
         }
 
@@ -221,10 +219,7 @@ namespace ndu.ClefInspect.Avalonia.Views
         private void CopySelectedRefs()
         {
             System.Text.StringBuilder sb = new();
-            foreach (ClefLineViewModel line in GetSelectedInOrder())
-            {
-                sb.AppendLine(line.Ref);
-            }
+            ClefLineHelper.ConcatAddReferences(sb, GetSelectedInOrder());
             CopyToClipboard(sb.ToString());
         }
 

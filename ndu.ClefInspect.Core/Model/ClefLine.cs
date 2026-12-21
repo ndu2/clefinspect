@@ -7,8 +7,7 @@ using System.Text.Unicode;
 
 namespace ndu.ClefInspect.Model
 {
-    // TODO: handle default / not available
-    public class ClefLine(long sort, JsonObject? line, string sourceFile = "", int lineNumber = 0)
+    public class ClefLine(int fileId, JsonObject? line, string? sourceFile, int lineNumber)
     {
 
         private static readonly JsonSerializerOptions _showUnicode = new()
@@ -23,6 +22,10 @@ namespace ndu.ClefInspect.Model
         };
 
         private readonly JsonObject? _line = line;
+        public ClefLine(int fileId, JsonObject? line, int lineNumber)
+            :this(fileId, line, null, lineNumber)
+        {
+        }
 
         private static string? Render(JsonObject? line)
         {
@@ -87,7 +90,7 @@ namespace ndu.ClefInspect.Model
         }
 
 
-        public long Sort { get; } = sort;
+        public int FileId { get; } = fileId;
 
         public string? Level
         {
@@ -135,7 +138,14 @@ namespace ndu.ClefInspect.Model
         public HashSet<PinPreset> PinPreset { get; } = [];
         public bool Ignore { get; set; } = false;
         public bool Hide { get; set; } = false;
-        public string Ref { get; } = sourceFile + ":" + lineNumber;
+        /// <summary>
+        /// return the source file name or null, if none
+        /// </summary>
+        public string? SourceFileName { get; } = sourceFile;
+        /// <summary>
+        /// return the line number of the event in the source file or -1 if not available
+        /// </summary>
+        public int LineNumber { get; } = lineNumber;
 
         public override string ToString()
         {
