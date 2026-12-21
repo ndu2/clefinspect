@@ -2,6 +2,26 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              x:Class="ndu.ClefInspect.Avalonia.App"
              RequestedThemeVariant="Default">
+  <Application.Resources>
+    <ResourceDictionary>
+      <ResourceDictionary.ThemeDictionaries>
+        <ResourceDictionary x:Key="Light">
+          <SolidColorBrush x:Key="LevelErrorBackgroundBrush" Color="#FF6F00" />
+          <SolidColorBrush x:Key="LevelWarningBackgroundBrush" Color="#FFFF00" />
+          <SolidColorBrush x:Key="LevelInformationBackgroundBrush" Color="#87CEFA" />
+          <SolidColorBrush x:Key="LevelOtherBackgroundBrush" Color="#FFFFFF" />
+          <SolidColorBrush x:Key="LevelForegroundBrush" Color="#000000" />
+        </ResourceDictionary>
+        <ResourceDictionary x:Key="Dark">
+          <SolidColorBrush x:Key="LevelErrorBackgroundBrush" Color="#B34A00" />
+          <SolidColorBrush x:Key="LevelWarningBackgroundBrush" Color="#7A6300" />
+          <SolidColorBrush x:Key="LevelInformationBackgroundBrush" Color="#1F5F8B" />
+          <SolidColorBrush x:Key="LevelOtherBackgroundBrush" Color="Transparent" />
+          <SolidColorBrush x:Key="LevelForegroundBrush" Color="#F0F0F0" />
+        </ResourceDictionary>
+      </ResourceDictionary.ThemeDictionaries>
+    </ResourceDictionary>
+  </Application.Resources>
   <Application.Styles>
     <FluentTheme />
     <StyleInclude Source="avares://Avalonia.Controls.DataGrid/Themes/Fluent.xaml" />

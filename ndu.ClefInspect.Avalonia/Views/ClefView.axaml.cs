@@ -82,9 +82,18 @@ namespace ndu.ClefInspect.Avalonia.Views
                 Width = new DataGridLength(90),
                 CellTemplate = new FuncDataTemplate<ClefLineViewModel>((_, _) =>
                 {
-                    TextBlock tb = new() { Padding = new Thickness(3, 1), Foreground = Brushes.Black };
+                    TextBlock tb = new() { Padding = new Thickness(3, 1) };
                     tb.Bind(TextBlock.TextProperty, new Binding(nameof(ClefLineViewModel.Level)));
-                    tb.Bind(TextBlock.BackgroundProperty, new Binding(nameof(ClefLineViewModel.LevelBackground)) { Converter = ClefColorToBrushConverter.Instance });
+                    tb.Bind(TextBlock.ForegroundProperty, tb.GetResourceObservable("LevelForegroundBrush"));
+                    tb.Bind(TextBlock.BackgroundProperty, new MultiBinding
+                    {
+                        Bindings =
+                        {
+                            new Binding(nameof(ClefLineViewModel.LevelCategory)),
+                            new Binding(nameof(ActualThemeVariant)) { RelativeSource = new RelativeSource(RelativeSourceMode.Self) },
+                        },
+                        Converter = LevelBackgroundConverter.Instance,
+                    });
                     return tb;
                 }),
             });

@@ -2,14 +2,17 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:conv="using:ndu.ClefInspect.Avalonia.Converters"
              x:Class="ndu.ClefInspect.Avalonia.Views.ClefDetailView">
-  <UserControl.Resources>
-    <conv:ClefColorToBrushConverter x:Key="ColorToBrush" />
-  </UserControl.Resources>
   <Grid RowDefinitions="Auto,Auto,Auto,Auto,Auto,Auto,*,Auto,Auto" ColumnDefinitions="Auto,*">
     <TextBlock Grid.Row="0" Grid.Column="0" Text="{Binding SelectedItem.Time}" />
     <TextBlock Grid.Row="0" Grid.Column="1" Margin="2,0,0,0"
-               Text="{Binding SelectedItem.Level}"
-               Background="{Binding SelectedItem.LevelBackground, Converter={StaticResource ColorToBrush}}" />
+               Text="{Binding SelectedItem.Level}" Foreground="{DynamicResource LevelForegroundBrush}">
+      <TextBlock.Background>
+        <MultiBinding Converter="{x:Static conv:LevelBackgroundConverter.Instance}">
+          <Binding Path="SelectedItem.LevelCategory" />
+          <Binding Path="ActualThemeVariant" RelativeSource="{RelativeSource Self}" />
+        </MultiBinding>
+      </TextBlock.Background>
+    </TextBlock>
     <TextBox Grid.Row="1" Grid.Column="0" Grid.ColumnSpan="2" IsReadOnly="True"
              Text="{Binding SelectedItem.MessageMultiline, Mode=OneWay}" TextWrapping="Wrap" />
     <TextBlock Grid.Row="2" Grid.Column="0" Grid.ColumnSpan="2" Text="EventId" FontWeight="Bold" />
