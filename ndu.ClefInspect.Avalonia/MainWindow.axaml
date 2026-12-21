@@ -1,6 +1,7 @@
 <Window xmlns="https://github.com/avaloniaui"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:views="using:ndu.ClefInspect.Avalonia.Views"
+        xmlns:conv="using:ndu.ClefInspect.Avalonia.Converters"
         x:Class="ndu.ClefInspect.Avalonia.MainWindow"
         Title="CLEF Inspect" Width="1200" Height="800">
   <Window.KeyBindings>
@@ -71,6 +72,14 @@
         <MenuItem Header="Search in Log Message only" ToggleType="CheckBox"
                   IsChecked="{Binding ActiveTab.ClefViewModel.Settings.TextSearchMsgOnly, Mode=TwoWay}" />
         <MenuItem Header="_Columns" Name="ColumnsMenu" />
+        <MenuItem Header="_Theme">
+          <MenuItem Header="System" ToggleType="Radio" GroupName="Theme"
+                    IsChecked="{Binding Theme, Mode=TwoWay, Converter={x:Static conv:EqualsParameterConverter.Instance}, ConverterParameter=System}" />
+          <MenuItem Header="Light" ToggleType="Radio" GroupName="Theme"
+                    IsChecked="{Binding Theme, Mode=TwoWay, Converter={x:Static conv:EqualsParameterConverter.Instance}, ConverterParameter=Light}" />
+          <MenuItem Header="Dark" ToggleType="Radio" GroupName="Theme"
+                    IsChecked="{Binding Theme, Mode=TwoWay, Converter={x:Static conv:EqualsParameterConverter.Instance}, ConverterParameter=Dark}" />
+        </MenuItem>
         <Separator />
         <MenuItem Header="Save Settings as Default" Command="{Binding SaveViewDefaults}" />
         <MenuItem Header="Reset Settings to Default" Command="{Binding ApplyViewDefaults}" />

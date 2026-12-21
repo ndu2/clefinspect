@@ -1,6 +1,7 @@
 using Avalonia;
 using Avalonia.Controls.ApplicationLifetimes;
 using Avalonia.Markup.Xaml;
+using Avalonia.Styling;
 using ndu.ClefInspect.Avalonia.Services;
 using ndu.ClefInspect.Services;
 using ndu.ClefInspect.ViewModel.MainView;
@@ -33,6 +34,14 @@ namespace ndu.ClefInspect.Avalonia
                 MessageService.Instance = new AvaloniaMessageService(() => window);
 
                 MainViewModel viewModel = new();
+                ApplyTheme(viewModel.Theme);
+                viewModel.PropertyChanged += (_, e) =>
+                {
+                    if (e.PropertyName == nameof(MainViewModel.Theme))
+                    {
+                        ApplyTheme(viewModel.Theme);
+                    }
+                };
                 window.DataContext = viewModel;
                 desktop.MainWindow = window;
 
@@ -43,6 +52,22 @@ namespace ndu.ClefInspect.Avalonia
                 }
             }
             base.OnFrameworkInitializationCompleted();
+        }
+
+        private void ApplyTheme(string theme)
+        {
+            if (string.Equals(theme, "Light", StringComparison.OrdinalIgnoreCase))
+            {
+                RequestedThemeVariant = ThemeVariant.Light;
+            }
+            else if (string.Equals(theme, "Dark", StringComparison.OrdinalIgnoreCase))
+            {
+                RequestedThemeVariant = ThemeVariant.Dark;
+            }
+            else
+            {
+                RequestedThemeVariant = ThemeVariant.Default;
+            }
         }
     }
 }
