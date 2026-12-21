@@ -1,6 +1,6 @@
 ﻿using ndu.ClefInspect.Services;
+using ndu.ClefInspect.Services.WpfServices;
 using ndu.ClefInspect.View;
-using ndu.ClefInspect.WpfServices;
 using System.Windows;
 
 namespace ndu.ClefInspect

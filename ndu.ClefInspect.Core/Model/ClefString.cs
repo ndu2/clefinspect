@@ -1,9 +1,7 @@
 ﻿using System.Collections.Concurrent;
 using System.Collections.ObjectModel;
 using System.ComponentModel;
-using System.IO;
 using System.Text.Json.Nodes;
-using ndu.ClefInspect.Services;
 using static ndu.ClefInspect.Model.LinesChangedEventArgs;
 
 namespace ndu.ClefInspect.Model

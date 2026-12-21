@@ -1,24 +1,26 @@
 using System.Windows;
-using ndu.ClefInspect.Services;
 
-namespace ndu.ClefInspect.WpfServices
+namespace ndu.ClefInspect.Services.WpfServices
 {
     public sealed class WpfUiDispatcher : IUiDispatcher
     {
         public void Invoke(Action action)
         {
-            System.Windows.Threading.Dispatcher dispatcher = Application.Current.Dispatcher;
-            if (dispatcher.CheckAccess())
+            System.Windows.Threading.Dispatcher? dispatcher = Application.Current?.Dispatcher;
+            if (dispatcher != null)
             {
-                action();
-            }
-            else
-            {
-                dispatcher.Invoke(action);
+                if (dispatcher.CheckAccess())
+                {
+                    action();
+                }
+                else
+                {
+                    dispatcher.Invoke(action);
+                }
             }
         }
 
-        public void BeginInvoke(Action action) => Application.Current.Dispatcher.BeginInvoke(action);
+        public void BeginInvoke(Action action) => Application.Current?.Dispatcher.BeginInvoke(action);
     }
 
     public sealed class WpfMessageService : IMessageService
