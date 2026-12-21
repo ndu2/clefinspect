@@ -1,6 +1,9 @@
 <ResourceDictionary xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation">
     <SolidColorBrush x:Key="WindowBackgroundBrush" Color="#1e1e1e" />
     <SolidColorBrush x:Key="WindowForegroundBrush" Color="#f1f1f1" />
+    <SolidColorBrush x:Key="LevelErrorBackgroundBrush" Color="#a34a12" />
+    <SolidColorBrush x:Key="LevelWarningBackgroundBrush" Color="#7a6300" />
+    <SolidColorBrush x:Key="LevelInformationBackgroundBrush" Color="#1f5f8b" />
 
     <!-- icon colors, keys as used by the icons in Resources/ (the "light-" prefix is part of the key, not the color) -->
     <SolidColorBrush x:Key="light-defaultgrey" Color="#f2f2f2" Opacity="1" />

@@ -9,6 +9,7 @@
         mc:Ignorable="d"
         x:Name="mainView"
         Title="CLEF Inspect" Height="800" Width="1200"
+        Background="{DynamicResource WindowBackgroundBrush}" Foreground="{DynamicResource WindowForegroundBrush}"
         AllowDrop="True" Drop="OnDrop" DragOver="OnDragOver">
     <Window.DataContext>
         <viewmodel:MainViewModel></viewmodel:MainViewModel>
@@ -181,8 +182,8 @@
         </Menu>
 
         <Popup DockPanel.Dock="Bottom" IsOpen="{Binding ShowOpenFileOptions, Mode=OneWay}" Placement="Center" >
-            <Border BorderThickness="1" BorderBrush="{Binding ShowOpenFileForeground, Converter={StaticResource ClefColorToBrushConverter}}"
-                    Background="{Binding ShowOpenFileBackground, Converter={StaticResource ClefColorToBrushConverter}}">
+            <Border BorderThickness="1" BorderBrush="{DynamicResource WindowForegroundBrush}"
+                    Background="{DynamicResource WindowBackgroundBrush}">
                 <Grid Margin="10">
                     <Grid.ColumnDefinitions>
                         <ColumnDefinition Width="*" />
