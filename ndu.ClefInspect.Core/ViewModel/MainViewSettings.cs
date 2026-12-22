@@ -61,7 +61,7 @@ namespace ndu.ClefInspect.ViewModel
 
         static MainViewSettings()
         {
-            DateWidthText = DateTime.Now.ToString(timeFormatUtc) + "+00:00";
+            DateWidthText = new DateTime(2000, 12, 31).ToString(timeFormatUtc) + "+00:WW";
             ClefLineFormatString = "{0,-" + DateWidthText.Length + "} {1,-" + LevelWidthText.Length + "} {2}";
             ClefLineNoLogFormatString = "{0,-" + DateWidthText.Length + "} {1,-" + LevelWidthText.Length + "}";
             ClefColFormatString = "{0,-" + DefaultColWidthText.Length + "}";
