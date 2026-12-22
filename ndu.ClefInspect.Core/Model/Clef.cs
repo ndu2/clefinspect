@@ -28,6 +28,11 @@ namespace ndu.ClefInspect.Model
         /// </summary>
         private bool _skipLine;
         private readonly Timer _timer;
+        /// <summary>
+        /// 1 while a scan runs. The timer starts a new callback even when the previous one is still running
+        /// (e.g. AutoUpdate toggled during a long first scan); that callback is skipped.
+        /// </summary>
+        private int _scanning;
         private bool _autoUpdate;
         private bool _fileOk;
 
@@ -148,6 +153,23 @@ namespace ndu.ClefInspect.Model
         public ReadOnlyCollection<PinPreset> PinPresets { get; internal set; }
 
         private void Scan(object? _)
+        {
+            if (Interlocked.Exchange(ref _scanning, 1) == 1)
+            {
+                // a scan is running, do nothing
+                return;
+            }
+            try
+            {
+                Scan();
+            }
+            finally
+            {
+                Volatile.Write(ref _scanning, 0);
+            }
+        }
+
+        private void Scan()
         {
             if (_disposedValue)
             {
