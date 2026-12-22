@@ -14,10 +14,10 @@ namespace ndu.ClefInspect.ViewModel.ClefView
         {
             _settings = settings;
             IgnoredEventId = new ObservableCollection<string>(_settings.HideEventIds);
-            SourceTimeZoneConfig = TimeZones.LogfileDefaultTimeZone;
+            SourceTimeZoneConfig = TimeZones.DefaultTimeZoneKey;
             _sourceTimeZones = [];
-            _sourceTimeZones.Add(new SourceTimeZone(TimeZones.AutoTimeZoneString, this));
-            _sourceTimeZones.Add(new SourceTimeZone(TimeZones.LocalSystemTimeZoneString, this));
+            _sourceTimeZones.Add(new SourceTimeZone(TimeZones.AutoTimeZoneKey, this));
+            _sourceTimeZones.Add(new SourceTimeZone(TimeZones.LocalSystemTimeZoneKey, this));
             foreach (string tx in TimeZones.AllTimeZones)
             {
                 _sourceTimeZones.Add(new SourceTimeZone(tx, this));
@@ -94,11 +94,11 @@ namespace ndu.ClefInspect.ViewModel.ClefView
 
         public TimeZoneSource? GetTimeZoneForDateFormat()
         {
-            if (SourceTimeZoneConfig == TimeZones.AutoTimeZoneString)
+            if (SourceTimeZoneConfig == TimeZones.AutoTimeZoneKey)
             {
                 return SourceTimeZoneAutoDetected;
             }
-            if (SourceTimeZoneConfig == TimeZones.LocalSystemTimeZoneString)
+            if (SourceTimeZoneConfig == TimeZones.LocalSystemTimeZoneKey)
             {
                 return null;
             }
@@ -106,6 +106,7 @@ namespace ndu.ClefInspect.ViewModel.ClefView
         }
 
         public string? Format(DateTime? dt) => MainViewSettings.Format(dt, LocalTime, GetTimeZoneForDateFormat());
+        public DateTime Parse(string s) => MainViewSettings.Parse(s, LocalTime, GetTimeZoneForDateFormat());
         
         public bool LocalTime
         {
@@ -173,6 +174,9 @@ namespace ndu.ClefInspect.ViewModel.ClefView
         /// </summary>
         private TimeZoneSource? _sourceTimeZoneConfigAsTimeZoneSource;
 
+        /// <summary>
+        /// key of the selected time zone
+        /// </summary>
         public string SourceTimeZoneConfig
         {
             get;

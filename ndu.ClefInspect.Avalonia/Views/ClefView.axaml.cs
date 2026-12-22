@@ -359,8 +359,23 @@ namespace ndu.ClefInspect.Avalonia.Views
         {
             if (e.Key == Key.Enter && _vm != null)
             {
-                _vm.DatePosition = TextDatePosition.Text;
+                try
+                {
+                    _vm.DatePosition = TextDatePosition.Text;
+                    DataValidationErrors.SetError(TextDatePosition, null);
+                }
+                catch (Exception ex) when (ex is FormatException or ArgumentOutOfRangeException)
+                {
+                    // not a valid timestamp (or out of range): mark the input, like WPF's ValidatesOnExceptions
+                    DataValidationErrors.SetError(TextDatePosition, ex);
+                }
             }
+        }
+
+        private void TextDatePosition_TextChanged(object? sender, TextChangedEventArgs e)
+        {
+            // the user edits the input or a new position is displayed: the error no longer applies
+            DataValidationErrors.SetError(TextDatePosition, null);
         }
 
         private void TextSearch_KeyDown(object? sender, KeyEventArgs e)

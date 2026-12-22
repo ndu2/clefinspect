@@ -61,7 +61,7 @@ namespace ndu.ClefInspect.ViewModel
 
         static MainViewSettings()
         {
-            DateWidthText = DateTime.Now.ToString(timeFormatUtc) + "UTC+00:00";
+            DateWidthText = new DateTime(2000, 12, 31).ToString(timeFormatUtc) + "+00:WW";
             ClefLineFormatString = "{0,-" + DateWidthText.Length + "} {1,-" + LevelWidthText.Length + "} {2}";
             ClefLineNoLogFormatString = "{0,-" + DateWidthText.Length + "} {1,-" + LevelWidthText.Length + "}";
             ClefColFormatString = "{0,-" + DefaultColWidthText.Length + "}";
@@ -90,6 +90,35 @@ namespace ndu.ClefInspect.ViewModel
             {
                 return dt.Value.ToUniversalTime().ToString(timeFormatUtc);
             }
+        }
+
+        /// <summary>
+        /// Parses a timestamp entered by the user, the counterpart of <see cref="Format(DateTime?, bool, TimeZoneSource?)"/>.
+        /// An explicit offset or 'Z' in the input is honored. Without one, the input is
+        /// interpreted in the time zone that is currently displayed (UTC, the given source
+        /// time zone or the local system time zone).
+        /// </summary>
+        /// <returns>the time as local time, like the event timestamps</returns>
+        /// <exception cref="FormatException">the input is not a valid timestamp</exception>
+        public static DateTime Parse(string s, bool localTime, TimeZoneSource? tz)
+        {
+            DateTime dt = DateTime.Parse(s, CultureInfo.CurrentCulture, DateTimeStyles.RoundtripKind | DateTimeStyles.AllowWhiteSpaces);
+            if (dt.Kind == DateTimeKind.Unspecified)
+            {
+                if (!localTime)
+                {
+                    dt = DateTime.SpecifyKind(dt, DateTimeKind.Utc);
+                }
+                else if (tz != null)
+                {
+                    dt = DateTime.SpecifyKind(dt.AddMinutes(-tz.TzMinutes), DateTimeKind.Utc);
+                }
+                else
+                {
+                    dt = DateTime.SpecifyKind(dt, DateTimeKind.Local);
+                }
+            }
+            return dt.ToLocalTime();
         }
         public static string Format(ClefLineViewModel line)
         {

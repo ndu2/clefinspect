@@ -1,7 +1,4 @@
 ﻿using ndu.ClefInspect.Model;
-using System;
-using System.Collections.Generic;
-using System.Text;
 
 namespace ndu.ClefInspect.Tests.Model
 {

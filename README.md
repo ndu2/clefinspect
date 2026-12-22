@@ -14,7 +14,7 @@ Currently runs on Windows with .NET 10.0 only. Distributed as a zip archive.
  * Auto Pin based on Pin Presets (see [Configuration](#configuration-optional)).
  * Hide individual events, hide all events of a type (Event id)
  * Scroll to events by timestamp and search
- * Switch between local and UTC timestamps.
+ * Switch between local and UTC timestamps, or a fixed UTC Offset (can be detected from the Logfile when there is a timestamp in the first 10 log entries). Note that fixed UTC offsets do not handle daylight saving time.
  * Show the time difference between events.
  * Can follow (tail) log files while other processes write to it.
  * Tabs
@@ -89,6 +89,7 @@ Example:
 		"DetailViewFraction": 0.33,
 		"DetailView": false,
 		"TextSearchMsgOnly": true,
+		"SourceTimeZoneConfig": "system",
 		"Theme": "Light"
 	},
 	"session": {
@@ -118,6 +119,7 @@ Example:
 		}
 	]
 	}
+
 
 
 ## Future

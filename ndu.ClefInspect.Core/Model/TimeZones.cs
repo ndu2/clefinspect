@@ -1,98 +1,79 @@
-﻿namespace ndu.ClefInspect.Model
+﻿using System.Collections.Frozen;
+using System.Collections.ObjectModel;
+
+namespace ndu.ClefInspect.Model
 {
     public static class TimeZones
     {
-        public static string LogfileDefaultTimeZone => AutoTimeZoneString;
-        public static string LocalSystemTimeZoneString => "Local System Time";
-        public static string AutoTimeZoneString => "Time Zone of Logfile";
-        public static string[] AllTimeZones => utcOffsets;
+        // keys to store in the configuration, labels to display. Fixed UTC offset uses its name (e.g. "UTC+01:00") as key and label.
+        public const string LocalSystemTimeZoneKey = "system";
+        public static string LocalSystemTimeZoneLabel => "Local System Time";
+        public const string AutoTimeZoneKey = "logfile";
+        public static string AutoTimeZoneLabel => "Time Zone of Logfile";
+        public static string DefaultTimeZoneKey => LocalSystemTimeZoneKey;
 
-        private static readonly string[] utcOffsets = [
-            "UTC-12:00",
-            "UTC-11:00",
-            "UTC-10:00",
-            "UTC-09:30",
-            "UTC-09:00",
-            "UTC-08:00",
-            "UTC-07:00",
-            "UTC-06:00",
-            "UTC-05:00",
-            "UTC-04:00",
-            "UTC-03:30",
-            "UTC-03:00",
-            "UTC-02:30",
-            "UTC-02:00",
-            "UTC-01:00",
-            "UTC+00:00",
-            "UTC+01:00",
-            "UTC+02:00",
-            "UTC+03:00",
-            "UTC+03:30",
-            "UTC+04:00",
-            "UTC+04:30",
-            "UTC+05:00",
-            "UTC+05:30",
-            "UTC+05:45",
-            "UTC+06:00",
-            "UTC+06:30",
-            "UTC+07:00",
-            "UTC+08:00",
-            "UTC+08:45",
-            "UTC+09:00",
-            "UTC+09:30",
-            "UTC+10:00",
-            "UTC+10:30",
-            "UTC+11:00",
-            "UTC+12:00",
-            "UTC+12:45",
-            "UTC+13:00",
-            "UTC+13:45",
-            "UTC+14:00"
-            ];
-        public static Dictionary<string, int> UtcOffsetLookup => _utcOffsetLookup;
-
-        private static readonly Dictionary<string, int> _utcOffsetLookup = new()
+        public static string GetLabel(string key) => key switch
         {
-            {"UTC-12:00",-12*60-00},
-            {"UTC-11:00",-11*60-00},
-            {"UTC-10:00",-10*60-00},
-            {"UTC-09:30",-09*60-30},
-            {"UTC-09:00",-09*60-00},
-            {"UTC-08:00",-08*60-00},
-            {"UTC-07:00",-07*60-00},
-            {"UTC-06:00",-06*60-00},
-            {"UTC-05:00",-05*60-00},
-            {"UTC-04:00",-04*60-00},
-            {"UTC-03:30",-03*60-30},
-            {"UTC-03:00",-03*60-00},
-            {"UTC-02:30",-02*60-30},
-            {"UTC-02:00",-02*60-00},
-            {"UTC-01:00",-01*60-00},
-            {"UTC+00:00",+00*60+00},
-            {"UTC+01:00",+01*60+00},
-            {"UTC+02:00",+02*60+00},
-            {"UTC+03:00",+03*60+00},
-            {"UTC+03:30",+03*60+30},
-            {"UTC+04:00",+04*60+00},
-            {"UTC+04:30",+04*60+30},
-            {"UTC+05:00",+05*60+00},
-            {"UTC+05:30",+05*60+30},
-            {"UTC+05:45",+05*60+45},
-            {"UTC+06:00",+06*60+00},
-            {"UTC+06:30",+06*60+30},
-            {"UTC+07:00",+07*60+00},
-            {"UTC+08:00",+08*60+00},
-            {"UTC+08:45",+08*60+45},
-            {"UTC+09:00",+09*60+00},
-            {"UTC+09:30",+09*60+30},
-            {"UTC+10:00",+10*60+00},
-            {"UTC+10:30",+10*60+30},
-            {"UTC+11:00",+11*60+00},
-            {"UTC+12:00",+12*60+00},
-            {"UTC+12:45",+12*60+45},
-            {"UTC+13:00",+13*60+00},
-            {"UTC+13:45",+13*60+45},
-            {"UTC+14:00",+14*60+00},
+            LocalSystemTimeZoneKey => LocalSystemTimeZoneLabel,
+            AutoTimeZoneKey => AutoTimeZoneLabel,
+            _ => key
         };
+
+        /// <summary>
+        /// names of the selectable fixed UTC offsets (e.g. "UTC+01:00"), ascending
+        /// </summary>
+        public static IReadOnlyList<string> AllTimeZones => _allTimeZones;
+        /// <summary>
+        /// UTC offset in minutes by name
+        /// </summary>
+        public static IReadOnlyDictionary<string, int> UtcOffsetLookup => _utcOffsetLookup;
+
+        // list of all time zone offsets on the earth in minutes
+        private static readonly int[] _utcOffsetMinutes = [
+            -12 * 60,
+            -11 * 60,
+            -10 * 60,
+            -9 * 60 - 30,
+            -9 * 60,
+            -8 * 60,
+            -7 * 60,
+            -6 * 60,
+            -5 * 60,
+            -4 * 60,
+            -3 * 60 - 30,
+            -3 * 60,
+            -2 * 60 - 30,
+            -2 * 60,
+            -1 * 60,
+            0,
+            1 * 60,
+            2 * 60,
+            3 * 60,
+            3 * 60 + 30,
+            4 * 60,
+            4 * 60 + 30,
+            5 * 60,
+            5 * 60 + 30,
+            5 * 60 + 45,
+            6 * 60,
+            6 * 60 + 30,
+            7 * 60,
+            8 * 60,
+            8 * 60 + 45,
+            9 * 60,
+            9 * 60 + 30,
+            10 * 60,
+            10 * 60 + 30,
+            11 * 60,
+            12 * 60,
+            12 * 60 + 45,
+            13 * 60,
+            13 * 60 + 45,
+            14 * 60,
+        ];
+        private static readonly ReadOnlyCollection<string> _allTimeZones =
+            Array.AsReadOnly(Array.ConvertAll(_utcOffsetMinutes, TimeZoneSource.Format));
+        private static readonly FrozenDictionary<string, int> _utcOffsetLookup =
+            _utcOffsetMinutes.ToFrozenDictionary(TimeZoneSource.Format);
     }
 }

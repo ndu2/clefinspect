@@ -41,7 +41,7 @@
       <Button Grid.Column="4" Content="▼" Margin="1,0" Click="ButtonTextSearchDown_Click" ToolTip.Tip="Find next" />
       <Button Grid.Column="5" Content="▲" Margin="1,0,2,0" Click="ButtonTextSearchUp_Click" ToolTip.Tip="Find previous" />
       <TextBox Grid.Column="6" Name="TextDatePosition" Margin="2,0,2,0" PlaceholderText="Go to timestamp"
-               Text="{Binding DatePosition, Mode=TwoWay, UpdateSourceTrigger=Explicit}" KeyDown="TextDatePosition_KeyDown" />
+               Text="{Binding DatePosition, Mode=TwoWay, UpdateSourceTrigger=Explicit}" KeyDown="TextDatePosition_KeyDown" TextChanged="TextDatePosition_TextChanged" />
     </Grid>
 
     <!-- Events grid + detail -->

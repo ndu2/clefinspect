@@ -340,13 +340,21 @@ namespace ndu.ClefInspect.ViewModel.ClefView
         {
             get
             {
-                if(Settings.SourceTimeZoneAutoDetected != null)
+                if (Settings.LocalTime && Settings.SourceTimeZoneConfig == TimeZones.AutoTimeZoneKey && Settings.SourceTimeZoneAutoDetected != null)
                 {
-                    return "Time Zone of Logfile: " + Settings.SourceTimeZoneAutoDetected.Name;
+                    return "Using " + TimeZones.AutoTimeZoneLabel + " "+ Settings.SourceTimeZoneAutoDetected.Name;
+                }
+                else if (Settings.LocalTime && Settings.SourceTimeZoneConfig == TimeZones.AutoTimeZoneKey)
+                {
+                    return "Could not detect " + TimeZones.AutoTimeZoneLabel + ". Using Local System Time";
+                }
+                else if(Settings.SourceTimeZoneAutoDetected != null)
+                {
+                    return TimeZones.AutoTimeZoneLabel + ": " + Settings.SourceTimeZoneAutoDetected.Name;
                 }
                 else
                 {
-                    return "Time Zone of Logfile: unknown";
+                    return String.Empty;
                 }
             }
         }
@@ -459,7 +467,7 @@ namespace ndu.ClefInspect.ViewModel.ClefView
                 }
                 else
                 {
-                    DateTime dt = DateTime.Parse(value);
+                    DateTime dt = _settings.Parse(value);
                     _settings.RefTimeStamp = dt;
 
                     int i = 0;

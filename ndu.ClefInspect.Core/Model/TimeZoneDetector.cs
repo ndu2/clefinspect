@@ -51,7 +51,7 @@ namespace ndu.ClefInspect.Model
         {
             try
             {
-                if(year < 99)
+                if(year < 100)
                 {
                     year += 2000;
                 }
@@ -62,8 +62,9 @@ namespace ndu.ClefInspect.Model
                 // when we are off by 1min, assumeing to be comparable
                 int offsMinutes = (int)offset.TotalMinutes;
                 int offsMinutes5min = (int)(Math.Round(offset.TotalHours * 12.0, 0) / 12.0 * 60.0);
+                // only accept offsets of real time zones
                 if (Math.Abs(offsMinutes5min - offsMinutes) <= 1 &&
-                    offset.TotalDays < 2.0)
+                    TimeZones.UtcOffsetLookup.ContainsKey(TimeZoneSource.Format(offsMinutes5min)))
                 {
                     return offsMinutes5min;
                 }
