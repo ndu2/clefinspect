@@ -33,13 +33,13 @@ namespace ndu.ClefInspect.Model
             if (_clefFromString != null)
             {
                 int n = 1;
-                using StringReader sr = new StringReader(_clefFromString);
+                using StringReader sr = new(_clefFromString);
                 string? line = null;
 
                 while ((line = sr.ReadLine()) != null)
                 {
-                    if (line.Count() > 0)
-                        _lines.Add(CreateClefLine(n++, Scan(line)));
+                    if (line.Length > 0)
+                        _lines.Add(CreateClefLine(Scan(line), n++));
                 }
 
                 UiDispatcher.Instance.Invoke(() => { LinesChanged?.Invoke(this, new LinesChangedEventArgs(LinesChangedEventArgsAction.Reset)); });
@@ -107,9 +107,9 @@ namespace ndu.ClefInspect.Model
             return logline;
         }
 
-        private ClefLine CreateClefLine(long pos, JsonObject? logline)
+        private ClefLine CreateClefLine(JsonObject? logline, int lineNumber)
         {
-            ClefLine clefLine = new(pos, logline);
+            ClefLine clefLine = new(-1, logline, lineNumber);
 
             foreach (PinPreset pinPreset in PinPresets)
             {
@@ -150,7 +150,7 @@ namespace ndu.ClefInspect.Model
             }
         }
 
-        public List<FileInfo> File => new List<FileInfo>();
+        public List<FileInfo> File => [];
 
         public long SeekPos { get; private set; }
 

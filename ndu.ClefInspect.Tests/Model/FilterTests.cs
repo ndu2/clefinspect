@@ -7,7 +7,7 @@ namespace ndu.ClefInspect.Tests.Model
     public class FilterTests
     {
         private static ClefLine Line(string level)
-            => new(1, JsonNode.Parse($"{{\"@l\":\"{level}\"}}") as JsonObject);
+            => new(0, JsonNode.Parse($"{{\"@l\":\"{level}\"}}") as JsonObject, 1);
 
         private static KeyValuePair<string, int> V(string value, int amount) => new(value, amount);
 

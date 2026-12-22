@@ -74,7 +74,7 @@ namespace ndu.ClefInspect.ViewModel.ClefView
         }
 
         public ClefLine ClefLine { get; }
-        public long Sort => ClefLine.Sort;
+        public int FileId => ClefLine.FileId;
         public DateTime? GetTime() => ClefLine.Time;
         public string? Level => ClefLine.Level;
 
@@ -195,6 +195,9 @@ namespace ndu.ClefInspect.ViewModel.ClefView
         {
             get => ClefLine.PinPreset.FirstOrDefault(p => p.Enabled)?.Color ?? ClefColor.GrayText;
         }
+
+        public string? SourceFileName => ClefLine.SourceFileName;
+        public int LineNumber => ClefLine.LineNumber;
 
         public string? this[string key]
         {

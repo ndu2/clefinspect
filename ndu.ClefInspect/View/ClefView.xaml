@@ -142,6 +142,7 @@
                     <ContextMenu>
                         <MenuItem Header="Copy Selected Entries to Clipboard" Icon="{StaticResource icon_copy}" Click="CopySelected_Click" InputGestureText="Ctrl+C" />
                         <MenuItem Header="Copy Selected Entries to Clipboard (clef format)" Icon="{StaticResource icon_json}" Click="CopySelectedClef_Click" InputGestureText="Ctrl+Shift+C" />
+                        <MenuItem Header="Copy References to Selected Entries (@filename:line)" Click="CopySelectedRefs_Click" InputGestureText="Ctrl+Alt+C"/>
                         <MenuItem Header="Pin Selected Entries" Icon="{StaticResource icon_pin}">
                             <MenuItem Header="{StaticResource icon_pin}" Click="PinSelected_Click" Foreground="{x:Static SystemColors.GrayTextBrush}" InputGestureText="Ctrl+P" />
                             <MenuItem Header="{StaticResource icon_pin}" Click="PinSelected_Click" Foreground="{x:Static Brushes.White}" />

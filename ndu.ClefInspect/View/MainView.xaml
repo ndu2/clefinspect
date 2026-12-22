@@ -18,6 +18,7 @@
         <KeyBinding Command="{Binding Open}" Gesture="CTRL+O" />
         <KeyBinding Command="{Binding CopySelected}" Gesture="CTRL+C" />
         <KeyBinding Command="{Binding CopyClefSelected}" Gesture="CTRL+SHIFT+C" />
+        <KeyBinding Command="{Binding CopyRefsSelected}" Gesture="CTRL+ALT+C" />
         <KeyBinding Command="{Binding PinSelected}" Gesture="CTRL+P" />
         <KeyBinding Command="{Binding UnpinSelected}" Gesture="CTRL+U" />
         <KeyBinding Command="{Binding HideSelected}" Gesture="Del" />
@@ -85,6 +86,7 @@
             <MenuItem Header="_Tools">
                 <MenuItem Header="_Copy Selected Entries to Clipboard" Icon="{StaticResource icon_copy}" Command="{Binding CopySelected}" InputGestureText="Ctrl+C" />
                 <MenuItem Header="Copy _Selected Entries to Clipboard (clef format)" Icon="{StaticResource icon_json}" Command="{Binding CopyClefSelected}" InputGestureText="Ctrl+Shift+C"/>
+                <MenuItem Header="Copy _References to Selected Entries (@filename:line)" Command="{Binding CopyRefsSelected}" InputGestureText="Ctrl+Alt+C"/>
                 <MenuItem Header="_Pin Selected Entries" Icon="{StaticResource icon_pin}" >
                     <MenuItem Header="{StaticResource icon_pin}" Command="{Binding PinSelected}" CommandParameter="{x:Static SystemColors.GrayTextBrush}" Foreground="{x:Static SystemColors.GrayTextBrush}" InputGestureText="Ctrl+P" />
                     <MenuItem Header="{StaticResource icon_pin}" Command="{Binding PinSelected}" CommandParameter="{x:Static Brushes.White}" Foreground="{x:Static Brushes.White}" />

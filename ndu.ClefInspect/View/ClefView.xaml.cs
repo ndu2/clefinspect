@@ -246,7 +246,7 @@ namespace ndu.ClefInspect.View
                     selected.Add(line);
                 }
             }
-            selected.Sort((x, y) => (int)(x.Sort - y.Sort));
+            selected.Sort(ClefLineHelper.Compare);
             return selected;
         }
 
@@ -257,6 +257,7 @@ namespace ndu.ClefInspect.View
             {
                 case ClefViewModel.UserAction.Copy: CopySelected(); break;
                 case ClefViewModel.UserAction.CopyClef: CopySelectedClef(); break;
+                case ClefViewModel.UserAction.CopyRefs: CopySelectedRefs(); break;
                 case ClefViewModel.UserAction.Pin: PinSelected(parameter as Brush ?? SystemColors.GrayTextBrush); break;
                 case ClefViewModel.UserAction.Unpin: UnpinSelected(); break;
                 case ClefViewModel.UserAction.Hide: HideSelected(); break;
@@ -300,7 +301,17 @@ namespace ndu.ClefInspect.View
                 Clipboard.SetText(sb.ToString());
             }
         }
+        private void CopySelectedRefs()
+        {
+            StringBuilder sb = new();
+            ClefLineHelper.ConcatAddReferences(sb, GetSelectedInOrder());
+            if (sb.Length > 0)
+            {
+                Clipboard.SetText(sb.ToString());
+            }
+        }
         private void CopySelectedClef_Click(object sender, System.Windows.RoutedEventArgs e) => CopySelectedClef();
+        private void CopySelectedRefs_Click(object sender, System.Windows.RoutedEventArgs e) => CopySelectedRefs();
         private void PinSelected(Brush? fg)
         {
             foreach (var item in ListViewLogEntries.SelectedItems)

@@ -6,9 +6,7 @@ using Avalonia.Data;
 using Avalonia.Input;
 using Avalonia.Input.Platform;
 using Avalonia.Layout;
-using Avalonia.Markup.Xaml;
 using Avalonia.Media;
-using Avalonia.VisualTree;
 using ndu.ClefInspect.Avalonia.Converters;
 using ndu.ClefInspect.Model;
 using ndu.ClefInspect.ViewModel.ClefView;
@@ -185,7 +183,7 @@ namespace ndu.ClefInspect.Avalonia.Views
                     selected.Add(line);
                 }
             }
-            selected.Sort((x, y) => Math.Sign(x.Sort - y.Sort));
+            selected.Sort(ClefLineHelper.Compare);
             return selected;
         }
 
@@ -216,6 +214,12 @@ namespace ndu.ClefInspect.Avalonia.Views
             {
                 sb.AppendLine(line.Json);
             }
+            CopyToClipboard(sb.ToString());
+        }
+        private void CopySelectedRefs()
+        {
+            System.Text.StringBuilder sb = new();
+            ClefLineHelper.ConcatAddReferences(sb, GetSelectedInOrder());
             CopyToClipboard(sb.ToString());
         }
 
@@ -285,6 +289,7 @@ namespace ndu.ClefInspect.Avalonia.Views
             {
                 case ClefViewModel.UserAction.Copy: CopySelected(); break;
                 case ClefViewModel.UserAction.CopyClef: CopySelectedClef(); break;
+                case ClefViewModel.UserAction.CopyRefs: CopySelectedRefs(); break;
                 case ClefViewModel.UserAction.Pin: PinSelected(parameter as ClefColor?); break;
                 case ClefViewModel.UserAction.Unpin: UnpinSelected(); break;
                 case ClefViewModel.UserAction.Hide: HideSelected(); break;
@@ -315,6 +320,8 @@ namespace ndu.ClefInspect.Avalonia.Views
             copy.Click += (_, _) => CopySelected();
             MenuItem copyClef = new() { Header = "Copy Selected Entries to Clipboard (clef format)" };
             copyClef.Click += (_, _) => CopySelectedClef();
+            MenuItem copyRefs = new() { Header = "Copy References to Selected Entries (@filename:line)" };
+            copyRefs.Click += (_, _) => CopySelectedRefs();
             MenuItem unpin = new() { Header = "Unpin Selected Entries" };
             unpin.Click += (_, _) => UnpinSelected();
             MenuItem hide = new() { Header = "Hide Selected Entries" };
@@ -327,6 +334,7 @@ namespace ndu.ClefInspect.Avalonia.Views
             ContextMenu menu = new();
             menu.Items.Add(copy);
             menu.Items.Add(copyClef);
+            menu.Items.Add(copyRefs);
             menu.Items.Add(pinMenu);
             menu.Items.Add(unpin);
             menu.Items.Add(hide);
