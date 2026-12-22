@@ -137,6 +137,17 @@ namespace ndu.ClefInspect.ViewModel.MainView
             }
         }
 
+        /// <summary>
+        /// closes all tabs, which stops their file scanning. Call when the main window closes.
+        /// </summary>
+        public void CloseAllTabs()
+        {
+            foreach (ClefTab tab in ClefTabs.ToList())
+            {
+                tab.Close.Execute(null);
+            }
+        }
+
         public void OpenText(string text)
         {
             ClefTab tab = new(text, Settings);

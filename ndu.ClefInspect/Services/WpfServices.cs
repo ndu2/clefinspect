@@ -7,7 +7,7 @@ namespace ndu.ClefInspect.Services.WpfServices
         public void Invoke(Action action)
         {
             System.Windows.Threading.Dispatcher? dispatcher = Application.Current?.Dispatcher;
-            if (dispatcher != null)
+            if (dispatcher != null && !dispatcher.HasShutdownStarted)
             {
                 if (dispatcher.CheckAccess())
                 {
@@ -20,7 +20,14 @@ namespace ndu.ClefInspect.Services.WpfServices
             }
         }
 
-        public void BeginInvoke(Action action) => Application.Current?.Dispatcher.BeginInvoke(action);
+        public void BeginInvoke(Action action)
+        {
+            System.Windows.Threading.Dispatcher? dispatcher = Application.Current?.Dispatcher;
+            if (dispatcher != null && !dispatcher.HasShutdownStarted)
+            {
+                dispatcher.BeginInvoke(action);
+            }
+        }
     }
 
     public sealed class WpfMessageService : IMessageService

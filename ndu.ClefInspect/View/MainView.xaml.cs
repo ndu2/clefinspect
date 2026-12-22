@@ -34,6 +34,13 @@ namespace ndu.ClefInspect.View
             ((MainViewModel)this.DataContext).OpenFiles(files);
         }
 
+        protected override void OnClosed(EventArgs e)
+        {
+            // stop the file scanning of all tabs before the dispatcher shuts down
+            (DataContext as MainViewModel)?.CloseAllTabs();
+            base.OnClosed(e);
+        }
+
         private void OnDrop(object sender, DragEventArgs e)
         {
             if (e.Data.GetDataPresent(DataFormats.FileDrop))
