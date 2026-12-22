@@ -12,7 +12,7 @@ namespace ndu.ClefInspect.Model
         private const int FileRefreshDelayMs = 500;
         private const int BufferSize = 10 * 1024 * 1024;
         private const int UiRefreshDelayMs = 250;
-        private bool _disposedValue;
+        private volatile bool _disposedValue;
         private readonly ClefLockedList _lines = new();
         private readonly ConcurrentDictionary<string, (string, ConcurrentDictionary<string, int>)> _properties = new();
         private readonly ConcurrentDictionary<string, ConcurrentDictionary<string, int>> _data = new();
@@ -149,8 +149,12 @@ namespace ndu.ClefInspect.Model
 
         private void Scan(object? _)
         {
+            if (_disposedValue)
+            {
+                return;
+            }
             // scan all files, refresh on the latest only
-            for (; _filePos < File.Count; ++_filePos)
+            for (; _filePos < File.Count && !_disposedValue; ++_filePos)
             {
                 _seekPos = 0;
                 _bytesAvail = 0;
@@ -159,6 +163,11 @@ namespace ndu.ClefInspect.Model
                 Scan(File[_filePos], _filePos, (args) => { LinesChanged?.Invoke(this, args); });
             }
             (bool fileok, bool tracking) = Scan(File[^1], File.Count - 1, (args) => { LinesChanged?.Invoke(this, args); });
+            if (_disposedValue)
+            {
+                // closed while scanning: no more UI calls
+                return;
+            }
 
             if (!tracking)
             {

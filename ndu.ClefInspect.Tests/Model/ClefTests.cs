@@ -51,6 +51,36 @@ namespace ndu.ClefInspect.Tests.Model
         private static List<(int FileId, int Line, string? Msg)> Lines(Clef clef) =>
             [.. clef.ViewFrom(0).Select(l => (l.FileId, l.LineNumber, l.Message))];
 
+        private sealed class CountingUiDispatcher : ndu.ClefInspect.Services.IUiDispatcher
+        {
+            public int Calls;
+            public void Invoke(Action action) { Interlocked.Increment(ref Calls); action(); }
+            public void BeginInvoke(Action action) { Interlocked.Increment(ref Calls); action(); }
+        }
+
+        [TestMethod]
+        public void Dispose_StopsScanningAndUiCalls()
+        {
+            string path = Write("a.clef", Ev("1") + "\n");
+            Clef clef = Open(path);
+            WaitFor(() => clef.Count == 1, "first scan");
+            clef.Dispose();
+
+            ndu.ClefInspect.Services.IUiDispatcher previous = ndu.ClefInspect.Services.UiDispatcher.Instance;
+            CountingUiDispatcher counting = new();
+            ndu.ClefInspect.Services.UiDispatcher.Instance = counting;
+            try
+            {
+                System.IO.File.AppendAllText(path, Ev("2") + "\n");
+                Thread.Sleep(1500); // three refresh intervals
+                Assert.AreEqual(0, counting.Calls);
+            }
+            finally
+            {
+                ndu.ClefInspect.Services.UiDispatcher.Instance = previous;
+            }
+        }
+
         [TestMethod]
         public void LineNumbers_ContinueWhileTailing()
         {

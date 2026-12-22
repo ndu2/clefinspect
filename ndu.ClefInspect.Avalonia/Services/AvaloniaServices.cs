@@ -12,8 +12,20 @@ namespace ndu.ClefInspect.Avalonia.Services
     /// <summary>Marshals onto the Avalonia UI thread. Implements <see cref="IUiDispatcher"/>.</summary>
     public sealed class AvaloniaUiDispatcher : IUiDispatcher
     {
+        // after shutdown started, calls from background threads (e.g. file scanning) are ignored
+        private volatile bool _shutdownStarted;
+
+        public AvaloniaUiDispatcher()
+        {
+            Dispatcher.UIThread.ShutdownStarted += (_, _) => _shutdownStarted = true;
+        }
+
         public void Invoke(Action action)
         {
+            if (_shutdownStarted)
+            {
+                return;
+            }
             if (Dispatcher.UIThread.CheckAccess())
             {
                 action();
@@ -24,7 +36,13 @@ namespace ndu.ClefInspect.Avalonia.Services
             }
         }
 
-        public void BeginInvoke(Action action) => Dispatcher.UIThread.Post(action);
+        public void BeginInvoke(Action action)
+        {
+            if (!_shutdownStarted)
+            {
+                Dispatcher.UIThread.Post(action);
+            }
+        }
     }
 
     /// <summary>Reads the clipboard via the window's <see cref="TopLevel"/>.</summary>

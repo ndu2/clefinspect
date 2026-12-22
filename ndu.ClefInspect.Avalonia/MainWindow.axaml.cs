@@ -35,6 +35,13 @@ namespace ndu.ClefInspect.Avalonia
             _vm = DataContext as MainViewModel;
         }
 
+        protected override void OnClosed(EventArgs e)
+        {
+            // stop the file scanning of all tabs before the dispatcher shuts down
+            _vm?.CloseAllTabs();
+            base.OnClosed(e);
+        }
+
         private void RebuildColumnsMenu()
         {
             if (_columnsMenu is null || _vm?.ActiveTab?.ClefViewModel is not ClefViewModel cvm)
