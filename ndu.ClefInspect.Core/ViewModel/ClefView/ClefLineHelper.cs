@@ -7,6 +7,7 @@ namespace ndu.ClefInspect.ViewModel.ClefView
         public static void ConcatAddReferences(StringBuilder sb, IList<ClefLineViewModel> sel)
         {
             string? lastFile = null;
+            int lastFileId = -1;
             int firstNumber = -1;
             int lastNumber = -1;
             foreach (ClefLineViewModel line in sel)
@@ -15,7 +16,7 @@ namespace ndu.ClefInspect.ViewModel.ClefView
                 {
                     continue;
                 }
-                if (lastFile == line.SourceFileName && lastNumber + 1 == line.LineNumber)
+                if (lastFile != null && lastFileId == line.FileId && lastNumber + 1 == line.LineNumber)
                 {
                     lastNumber = line.LineNumber;
                 }
@@ -26,6 +27,7 @@ namespace ndu.ClefInspect.ViewModel.ClefView
                         App(sb, lastFile, firstNumber, lastNumber);
                     }
                     lastFile = line.SourceFileName;
+                    lastFileId = line.FileId;
                     firstNumber = line.LineNumber;
                     lastNumber = firstNumber;
                 }

@@ -1,0 +1,143 @@
+using ndu.ClefInspect.Model;
+using System.Collections.ObjectModel;
+using System.Diagnostics;
+
+namespace ndu.ClefInspect.Tests.Model
+{
+    [TestClass]
+    public class ClefTests
+    {
+        private string _dir = "";
+
+        [TestInitialize]
+        public void Init()
+        {
+            _dir = Path.Combine(Path.GetTempPath(), "ClefTests_" + Guid.NewGuid().ToString("N"));
+            Directory.CreateDirectory(_dir);
+        }
+
+        [TestCleanup]
+        public void Cleanup()
+        {
+            Directory.Delete(_dir, true);
+        }
+
+        private static string Ev(string msg) => "{\"@t\":\"2024-07-26T10:00:00Z\",\"@m\":\"" + msg + "\"}";
+
+        private string Write(string name, string content)
+        {
+            string path = Path.Combine(_dir, name);
+            Directory.CreateDirectory(Path.GetDirectoryName(path)!);
+            System.IO.File.WriteAllText(path, content);
+            return path;
+        }
+
+        private static Clef Open(params string[] paths) =>
+            new([.. paths.Select(p => new FileInfo(p))], new ReadOnlyCollection<PinPreset>([]));
+
+        private static void WaitFor(Func<bool> condition, string what)
+        {
+            Stopwatch sw = Stopwatch.StartNew();
+            while (!condition())
+            {
+                if (sw.ElapsedMilliseconds > 10000)
+                {
+                    Assert.Fail("timeout waiting for " + what);
+                }
+                Thread.Sleep(20);
+            }
+        }
+
+        private static List<(int FileId, int Line, string? Msg)> Lines(Clef clef) =>
+            [.. clef.ViewFrom(0).Select(l => (l.FileId, l.LineNumber, l.Message))];
+
+        [TestMethod]
+        public void LineNumbers_ContinueWhileTailing()
+        {
+            string path = Write("a.clef", Ev("1") + "\n" + Ev("2") + "\n");
+            using Clef clef = Open(path);
+            WaitFor(() => clef.Count == 2, "first scan");
+
+            System.IO.File.AppendAllText(path, Ev("3") + "\n" + Ev("4") + "\n");
+            WaitFor(() => clef.Count == 4, "tailed lines");
+
+            CollectionAssert.AreEqual(new[] { 1, 2, 3, 4 }, Lines(clef).Select(l => l.Line).ToArray());
+            CollectionAssert.AreEqual(new[] { 0, 0, 0, 0 }, Lines(clef).Select(l => l.FileId).ToArray());
+        }
+
+        [TestMethod]
+        public void LineNumbers_CompletedPartialLineKeepsItsNumber()
+        {
+            string path = Write("a.clef", Ev("1") + "\n" + "{\"@t\":\"2024-07-26T10:00:00Z\",");
+            using Clef clef = Open(path);
+            WaitFor(() => clef.Count == 2, "first scan");
+            Assert.AreEqual(2, Lines(clef)[1].Line);
+
+            System.IO.File.AppendAllText(path, "\"@m\":\"2\"}\n");
+            WaitFor(() => Lines(clef)[1].Msg == "2", "completed line");
+            System.IO.File.AppendAllText(path, Ev("3") + "\n");
+            WaitFor(() => clef.Count == 3, "next line");
+
+            CollectionAssert.AreEqual(new[] { 1, 2, 3 }, Lines(clef).Select(l => l.Line).ToArray());
+        }
+
+        [TestMethod]
+        public void FileId_AndLineNumbers_PerFile_AlsoWhileTailing()
+        {
+            string a = Write("a.clef", Ev("a1") + "\n" + Ev("a2") + "\n");
+            string b = Write("b.clef", Ev("b1") + "\n");
+            using Clef clef = Open(a, b);
+            WaitFor(() => clef.Count == 3, "first scan");
+
+            System.IO.File.AppendAllText(b, Ev("b2") + "\n");
+            WaitFor(() => clef.Count == 4, "tailed line");
+
+            CollectionAssert.AreEqual(new[] { (0, 1), (0, 2), (1, 1), (1, 2) },
+                Lines(clef).Select(l => (l.FileId, l.Line)).ToArray());
+        }
+
+        [TestMethod]
+        public void LineNumbers_CountSkippedOverLongLine()
+        {
+            string longLine = Ev(new string('x', 11 * 1024 * 1024));
+            string path = Write("a.clef", Ev("1") + "\n" + longLine + "\n" + Ev("3") + "\n");
+            using Clef clef = Open(path);
+            WaitFor(() => clef.Count == 2, "first scan");
+            System.IO.File.AppendAllText(path, Ev("4") + "\n");
+            WaitFor(() => clef.Count == 3, "tailed line");
+
+            CollectionAssert.AreEqual(new[] { (1, "1"), (3, "3"), (4, "4") },
+                Lines(clef).Select(l => (l.Line, l.Msg)).ToArray());
+        }
+
+        [TestMethod]
+        public void Tailing_ContinuesAfterOverLongLastLine()
+        {
+            string longLine = Ev(new string('x', 11 * 1024 * 1024));
+            // the over-long last line is still being written: no newline yet
+            string path = Write("a.clef", Ev("1") + "\n" + longLine[..(longLine.Length - 10)]);
+            using Clef clef = Open(path);
+            WaitFor(() => clef.Count >= 1 && clef.SeekPos == new FileInfo(path).Length, "first scan");
+
+            System.IO.File.AppendAllText(path, longLine[(longLine.Length - 10)..] + "\n" + Ev("3") + "\n");
+            WaitFor(() => Lines(clef).Any(l => l.Msg == "3"), "line after the over-long line");
+            System.IO.File.AppendAllText(path, Ev("4") + "\n");
+            WaitFor(() => Lines(clef).Any(l => l.Msg == "4"), "next tailed line");
+
+            CollectionAssert.AreEqual(new[] { (1, "1"), (3, "3"), (4, "4") },
+                Lines(clef).Select(l => (l.Line, l.Msg)).ToArray());
+        }
+
+        [TestMethod]
+        public void LineNumbers_OverLongLineWithNulByte()
+        {
+            string longLine = Ev(new string('x', 10 * 1024 * 1024) + "\0" + new string('x', 1024 * 1024));
+            string path = Write("a.clef", Ev("1") + "\n" + longLine + "\n" + Ev("3") + "\n");
+            using Clef clef = Open(path);
+            WaitFor(() => Lines(clef).Any(l => l.Msg == "3"), "line after the over-long line");
+
+            CollectionAssert.AreEqual(new[] { (1, "1"), (3, "3") },
+                Lines(clef).Select(l => (l.Line, l.Msg)).ToArray());
+        }
+    }
+}

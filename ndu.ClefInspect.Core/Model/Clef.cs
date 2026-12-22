@@ -19,6 +19,14 @@ namespace ndu.ClefInspect.Model
 
         private int _filePos;
         private long _seekPos;
+        /// <summary>
+        /// line number of the last line read from the current file (1-based, counts skipped lines too)
+        /// </summary>
+        private int _lineNumber;
+        /// <summary>
+        /// an over-long line reached EOF without newline: skip the rest of it on the next scan
+        /// </summary>
+        private bool _skipLine;
         private readonly Timer _timer;
         private bool _autoUpdate;
         private bool _fileOk;
@@ -146,9 +154,11 @@ namespace ndu.ClefInspect.Model
             {
                 _seekPos = 0;
                 _bytesAvail = 0;
+                _lineNumber = 0;
+                _skipLine = false;
                 Scan(File[_filePos], _filePos, (args) => { LinesChanged?.Invoke(this, args); });
             }
-            (bool fileok, bool tracking) = Scan(File[^1], _filePos, (args) => { LinesChanged?.Invoke(this, args); });
+            (bool fileok, bool tracking) = Scan(File[^1], File.Count - 1, (args) => { LinesChanged?.Invoke(this, args); });
 
             if (!tracking)
             {
@@ -208,7 +218,6 @@ namespace ndu.ClefInspect.Model
         private (bool, bool) Scan(FileInfo file, int fileId, Action<LinesChangedEventArgs> uiUpdate)
         {
             TimedUiUpdate uiUpdateTimer = new(UiRefreshDelayMs, uiUpdate);
-            int lines = _lines.Count;
             try
             {
                 file.Refresh();
@@ -218,7 +227,8 @@ namespace ndu.ClefInspect.Model
                     {
                         _seekPos = 0;
                         _lines.Clear();
-                        lines = 0;
+                        _lineNumber = 0;
+                        _skipLine = false;
                         uiUpdateTimer.Notify(LinesChangedEventArgsAction.Reset);
                     }
                     if (file.Length == _seekPos)
@@ -235,6 +245,17 @@ namespace ndu.ClefInspect.Model
 
                     using FileStream fileStream = System.IO.File.Open(file.FullName, FileMode.Open, FileAccess.Read, FileShare.ReadWrite);
                     fileStream.Seek(_seekPos, SeekOrigin.Begin);
+                    if (_skipLine)
+                    {
+                        // rest of an over-long line (counted already)
+                        bool newline = SkipToNextLine(fileStream);
+                        _seekPos = fileStream.Position;
+                        if (!newline)
+                        {
+                            return (true, true);
+                        }
+                        _skipLine = false;
+                    }
                     int bytesRead;
                     int start = 0;
                     while ((bytesRead = fileStream.Read(bytes, _bytesAvail, bytes.Length - _bytesAvail)) > 0)
@@ -256,7 +277,7 @@ namespace ndu.ClefInspect.Model
                                     if (bytesAvailPref != endline)
                                     {
                                         JsonObject? logline = Scan(bytes, start, endline);
-                                        _lines.ReplaceLast(CreateClefLine(fileId, logline, file.Name, _lines.Count - lines));
+                                        _lines.ReplaceLast(CreateClefLine(fileId, logline, file.Name, _lineNumber));
                                         uiUpdateTimer.Notify(LinesChangedEventArgsAction.Reset);
                                     }
                                     bytesAvailPref = 0;
@@ -264,32 +285,27 @@ namespace ndu.ClefInspect.Model
                                 else
                                 {
                                     JsonObject? logline = Scan(bytes, start, endline);
-                                    _lines.Add(CreateClefLine(fileId, logline, file.Name, _lines.Count + 1 - lines));
+                                    _lines.Add(CreateClefLine(fileId, logline, file.Name, ++_lineNumber));
                                     uiUpdateTimer.Notify(LinesChangedEventArgsAction.Add);
                                 }
                                 start = i + 1;
                             }
                         }
-                        if (start == 0)
+                        if (start == 0 && _bytesAvail == bytes.Length)
                         {
-                            // EOF or buffer full (log line too long).
-                            int dat;
-                            do
+                            // buffer full without newline: log line too long. Skip it, but count it.
+                            // A partial line from the last scan is counted already.
+                            if (bytesAvailPref > 0)
                             {
-                                // eat the rest of a possibly too long line
-                                dat = fileStream.ReadByte();
-                            } while (dat > 0 && dat != '\n');
-                            if (dat == '\n')
-                            {
-                                // clear buffer and scan to the next line
-                                _bytesAvail = 0;
-                                dat = fileStream.ReadByte();
-                                if (dat != '\r')
-                                {
-                                    bytes[0] = (byte)dat;
-                                    _bytesAvail = 1;
-                                }
+                                bytesAvailPref = 0;
                             }
+                            else
+                            {
+                                ++_lineNumber;
+                            }
+                            _bytesAvail = 0;
+                            // without newline up to EOF the line is still being written: skip the rest later
+                            _skipLine = !SkipToNextLine(fileStream);
                         }
                         else
                         {
@@ -310,7 +326,7 @@ namespace ndu.ClefInspect.Model
                         }
                         // end of file. add rest in case there is no newline at the end
                         JsonObject? logline = Scan(bytes, start, start + _bytesAvail);
-                        ClefLine line = new(fileId, logline, file.Name, replaceLast ? _lines.Count : _lines.Count + 1 - lines);
+                        ClefLine line = new(fileId, logline, file.Name, replaceLast ? _lineNumber : ++_lineNumber);
                         if (replaceLast)
                         {
                             _lines.ReplaceLast(line);
@@ -332,7 +348,7 @@ namespace ndu.ClefInspect.Model
             }
             catch (Exception e)
             {
-                _lines.Add(new ClefLine(fileId, [new KeyValuePair<string, JsonNode?>(ClefSchema.MESSAGE_KEY, JsonValue.Create(e.ToString()))], _lines.Count + 1 - lines));
+                _lines.Add(new ClefLine(fileId, [new KeyValuePair<string, JsonNode?>(ClefSchema.MESSAGE_KEY, JsonValue.Create(e.ToString()))], _lineNumber + 1));
                 uiUpdateTimer.Notify(LinesChangedEventArgsAction.Reset);
             }
             finally
@@ -340,6 +356,20 @@ namespace ndu.ClefInspect.Model
                 uiUpdateTimer.ForceUpdate(FillDefaultFilterStats);
             }
             return (true, true);
+        }
+
+        /// <summary>
+        /// reads up to and including the next newline
+        /// </summary>
+        /// <returns>false if EOF was reached first</returns>
+        private static bool SkipToNextLine(FileStream fileStream)
+        {
+            int dat;
+            do
+            {
+                dat = fileStream.ReadByte();
+            } while (dat >= 0 && dat != '\n');
+            return dat == '\n';
         }
 
         private void FillDefaultFilterStats()
