@@ -81,6 +81,57 @@ namespace ndu.ClefInspect.Tests.Model
             }
         }
 
+        /// <summary>
+        /// blocks the first call until released, like a busy UI thread
+        /// </summary>
+        private sealed class BlockingUiDispatcher : ndu.ClefInspect.Services.IUiDispatcher
+        {
+            public int Calls;
+            public readonly ManualResetEventSlim Entered = new();
+            public readonly ManualResetEventSlim Release = new();
+            public void Invoke(Action action) => Call(action);
+            public void BeginInvoke(Action action) => Call(action);
+            private void Call(Action action)
+            {
+                if (Interlocked.Increment(ref Calls) == 1)
+                {
+                    Entered.Set();
+                    Release.Wait();
+                }
+                action();
+            }
+        }
+
+        [TestMethod]
+        public void AutoUpdateToggledDuringScan_DoesNotStartSecondScan()
+        {
+            string path = Write("a.clef", Ev("1") + "\n");
+            ndu.ClefInspect.Services.IUiDispatcher previous = ndu.ClefInspect.Services.UiDispatcher.Instance;
+            BlockingUiDispatcher blocking = new();
+            ndu.ClefInspect.Services.UiDispatcher.Instance = blocking;
+            try
+            {
+                using Clef clef = Open(path);
+                // the first scan blocks in its UI update, still in the loop over the files
+                Assert.IsTrue(blocking.Entered.Wait(10000), "scan did not reach the UI update");
+
+                // toggling tailing rearms the timer (500 ms) while the first scan still runs
+                clef.AutoUpdate = false;
+                clef.AutoUpdate = true;
+                Thread.Sleep(1000);
+                Assert.AreEqual(1, blocking.Calls, "a second scan ran while the first was still running");
+
+                blocking.Release.Set();
+                Thread.Sleep(1000); // first scan ends, then one refresh interval
+                CollectionAssert.AreEqual(new[] { (0, 1, "1") }, Lines(clef).ToArray());
+            }
+            finally
+            {
+                blocking.Release.Set();
+                ndu.ClefInspect.Services.UiDispatcher.Instance = previous;
+            }
+        }
+
         [TestMethod]
         public void LineNumbers_ContinueWhileTailing()
         {
