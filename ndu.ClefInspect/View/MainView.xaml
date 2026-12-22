@@ -140,11 +140,12 @@
                           IsEnabled="{Binding ActiveTab, Converter={StaticResource NullBoolFalseConverter}, FallbackValue=false}"/>
                 <MenuItem Header="Display _Local Time" IsCheckable="True" IsChecked="{Binding ActiveTab.ClefViewModel.Settings.LocalTime}"
                           IsEnabled="{Binding ActiveTab, Converter={StaticResource NullBoolFalseConverter}, FallbackValue=false}"/>
-                <MenuItem Header="Time Zone for Local Time" ItemsSource="{Binding ActiveTab.ClefViewModel.Settings.SourceTimeZones}">
+                <MenuItem Header="Time Zone for Local Time" ItemsSource="{Binding ActiveTab.ClefViewModel.Settings.SourceTimeZones}"
+                          IsEnabled="{Binding ActiveTab.ClefViewModel.Settings.LocalTime, FallbackValue=false}">
                     <MenuItem.ItemContainerStyle>
                         <Style>
                             <Setter Property="MenuItem.IsCheckable" Value="True"/>
-                            <Setter Property="MenuItem.Header" Value="{Binding TimeZone}"/>
+                            <Setter Property="MenuItem.Header" Value="{Binding Label}"/>
                             <Setter Property="MenuItem.IsChecked" Value="{Binding Active, Mode=TwoWay}"/>
                         </Style>
                     </MenuItem.ItemContainerStyle>

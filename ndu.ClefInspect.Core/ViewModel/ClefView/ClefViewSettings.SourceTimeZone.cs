@@ -1,4 +1,5 @@
-﻿using System.ComponentModel;
+﻿using ndu.ClefInspect.Model;
+using System.ComponentModel;
 
 namespace ndu.ClefInspect.ViewModel.ClefView
 {
@@ -7,9 +8,10 @@ namespace ndu.ClefInspect.ViewModel.ClefView
         public class SourceTimeZone : INotifyPropertyChanged
         {
             readonly ClefViewSettings _clefViewSettings;
-            public SourceTimeZone(string timezone, ClefViewSettings clefViewSettings)
+            public SourceTimeZone(string key, ClefViewSettings clefViewSettings)
             {
-                TimeZone = timezone;
+                Key = key;
+                Label = TimeZones.GetLabel(key);
                 _clefViewSettings = clefViewSettings;
                 clefViewSettings.PropertyChanged += ClefViewSettingsPropertyChanged;
             }
@@ -22,24 +24,15 @@ namespace ndu.ClefInspect.ViewModel.ClefView
                 }
             }
 
-            public string TimeZone
-            {
-                get;
-                set
-                {
-                    if (field != value)
-                    {
-                        field = value;
-                        PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(TimeZone)));
-                    }
-                }
-            }
+            public string Key { get; }
+
+            public string Label { get; }
             public bool Active
             {
-                get => _clefViewSettings.SourceTimeZoneConfig == TimeZone;
+                get => _clefViewSettings.SourceTimeZoneConfig == Key;
                 set
                 {
-                    _clefViewSettings.SourceTimeZoneConfig = TimeZone;
+                    _clefViewSettings.SourceTimeZoneConfig = Key;
                 }
             }
 

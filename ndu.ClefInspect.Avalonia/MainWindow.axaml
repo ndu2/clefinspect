@@ -57,10 +57,11 @@
                   IsChecked="{Binding ActiveTab.ClefViewModel.Settings.OneLineOnly, Mode=TwoWay}" />
         <MenuItem Header="Display _Local Time" ToggleType="CheckBox"
                   IsChecked="{Binding ActiveTab.ClefViewModel.Settings.LocalTime, Mode=TwoWay}" />
-        <MenuItem Header="Time Zone for Local Time" ItemsSource="{Binding ActiveTab.ClefViewModel.Settings.SourceTimeZones}">
+        <MenuItem Header="Time Zone for Local Time" ItemsSource="{Binding ActiveTab.ClefViewModel.Settings.SourceTimeZones}"
+                  IsEnabled="{Binding ActiveTab.ClefViewModel.Settings.LocalTime, FallbackValue=False}">
         <MenuItem.ItemContainerTheme>
           <ControlTheme TargetType="MenuItem" BasedOn="{StaticResource {x:Type MenuItem}}" >
-            <Setter Property="Header" Value="{Binding TimeZone}" />
+            <Setter Property="Header" Value="{Binding Label}" />
             <Setter Property="IsChecked" Value="{Binding Active, Mode=TwoWay}" />
             <Setter Property="ToggleType" Value="CheckBox" />
           </ControlTheme>

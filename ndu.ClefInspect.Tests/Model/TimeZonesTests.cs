@@ -33,6 +33,7 @@ namespace ndu.ClefInspect.Tests.Model
         }
 
         [TestMethod]
+
         public void GetLabel()
         {
             Assert.AreEqual("Local System Time", TimeZones.GetLabel("system"));

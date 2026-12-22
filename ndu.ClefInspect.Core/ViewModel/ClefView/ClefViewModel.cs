@@ -350,7 +350,7 @@ namespace ndu.ClefInspect.ViewModel.ClefView
                 }
                 else if(Settings.SourceTimeZoneAutoDetected != null)
                 {
-                    return "Time Zone of Logfile: " + Settings.SourceTimeZoneAutoDetected.Name;
+                    return TimeZones.AutoTimeZoneLabel + ": " + Settings.SourceTimeZoneAutoDetected.Name;
                 }
                 else
                 {
